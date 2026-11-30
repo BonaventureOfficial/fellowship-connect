@@ -1719,23 +1719,35 @@ export function Footer() {
               className="group flex flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               <span
-                className={`relative flex h-8 w-11 items-center justify-center rounded-xl transition-all ${
+                className={`relative flex h-8 w-8 items-center justify-center rounded-full transition-all overflow-hidden p-[1.5px] ${
                   isProfileActive
-                    ? "bg-primary/15 text-primary font-semibold"
-                    : "text-muted-foreground group-hover:text-foreground"
+                    ? "ring-2 ring-primary ring-offset-2 ring-offset-background scale-105 shadow-[0_0_12px_rgba(255,107,0,0.5)]"
+                    : "border border-border/80 group-hover:border-primary/60"
                 }`}
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  className={`h-5 w-5 ${
-                    isProfileActive ? "fill-current" : "fill-none"
-                  }`}
-                  stroke="currentColor"
-                  strokeWidth={1.8}
-                >
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
+                {myMember?.avatar_url ? (
+                  <img
+                    src={myMember.avatar_url}
+                    alt={myMember.first_name || "Mon profil"}
+                    className="h-full w-full rounded-full object-cover"
+                  />
+                ) : myMember ? (
+                  <span className={`text-[0.65rem] font-bold ${isProfileActive ? "text-primary" : "text-muted-foreground"}`}>
+                    {((myMember.first_name?.[0] ?? "") + (myMember.last_name?.[0] ?? "")).toUpperCase() || "LF"}
+                  </span>
+                ) : (
+                  <svg
+                    viewBox="0 0 24 24"
+                    className={`h-5 w-5 ${
+                      isProfileActive ? "fill-current" : "fill-none"
+                    }`}
+                    stroke="currentColor"
+                    strokeWidth={1.8}
+                  >
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                )}
               </span>
 
               <span
