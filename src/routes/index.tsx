@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Splash } from "@/components/Splash";
 import { MemberCard } from "@/components/MemberCard";
+import { AvatarViewer } from "@/components/AvatarViewer";
 import { supabase } from "@/integrations/supabase/client";
 import { mediaClient } from "@/lib/media-client";
 import { useAuth } from "@/hooks/useAuth";
@@ -847,22 +848,26 @@ function VideoCard({
       className="overflow-hidden rounded-3xl border border-border bg-card shadow-lg transition-all hover:border-primary/40"
     >
       <div className="flex items-center justify-between border-b border-border/50 bg-muted/20 px-4 py-3">
-        <div className="flex items-center gap-2.5">
+        <div 
+          onClick={() => onAuthorClick?.({ user_id: video.user_id, author_name: video.author_name, author_avatar: video.author_avatar, author_serial: video.author_serial })}
+          className="flex items-center gap-2.5 cursor-pointer group transition-transform active:scale-95"
+          title={`Voir le profil et la photo de ${video.author_name}`}
+        >
           {video.author_avatar ? (
             <img
               src={video.author_avatar}
               alt={video.author_name}
-              className="h-9 w-9 rounded-full border border-primary/30 object-cover"
+              className="h-9 w-9 rounded-full border border-primary/30 object-cover group-hover:scale-105 transition-transform"
             />
           ) : (
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-primary/20 bg-primary/15 text-xs font-bold text-primary">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-primary/20 bg-primary/15 text-xs font-bold text-primary group-hover:scale-105 transition-transform">
               {video.author_name.slice(0, 2).toUpperCase() || "LF"}
             </div>
           )}
 
           <div>
             <div className="flex items-center gap-1.5">
-              <p className="text-xs font-bold leading-tight text-foreground">
+              <p className="text-xs font-bold leading-tight text-foreground group-hover:text-primary transition-colors">
                 {video.author_name}
               </p>
               {/* Badge officiel original identique à la section Communauté */}
@@ -1025,6 +1030,38 @@ function HomeComponent() {
   const queryClient = useQueryClient();
 
   const [showSplash, setShowSplash] = useState(false);
+  const [modalMember, setModalMember] = useState<Member | null>(null);
+  const [modalMemberIsCeo, setModalMemberIsCeo] = useState(false);
+  const [modalMemberOpen, setModalMemberOpen] = useState(false);
+
+  const handleOpenAuthorProfile = (author: {
+    user_id: string;
+    author_name: string;
+    author_avatar: string | null;
+    author_serial: string | null;
+  }) => {
+    const match = members.find(
+      (m) =>
+        (m.user_id && m.user_id === author.user_id) ||
+        (m.serial && author.author_serial && m.serial === author.author_serial)
+    );
+    if (match) {
+      setModalMember(match);
+    } else {
+      setModalMember({
+        id: author.user_id,
+        user_id: author.user_id,
+        first_name: author.author_name.split(" ")[0] || author.author_name,
+        last_name: author.author_name.split(" ").slice(1).join(" "),
+        avatar_url: author.author_avatar,
+        serial: author.author_serial,
+        status: "Vérifié",
+        created_at: new Date().toISOString(),
+      });
+    }
+    setModalMemberIsCeo(rolesMap.get(author.user_id)?.includes("ceo") ?? false);
+    setModalMemberOpen(true);
+  };
   const [viewMode, setViewMode] = useState<"media" | "community">("media");
   const [searchQuery, setSearchQuery] = useState("");
   const [isLightMode, setIsLightMode] = useState(false);
@@ -1578,6 +1615,13 @@ function HomeComponent() {
         open={!!activeShareVideo}
         onClose={() => setActiveShareVideo(null)}
         sharerSerial={myMember?.serial ?? null}
+      />
+
+      <AvatarViewer
+        open={modalMemberOpen}
+        onOpenChange={setModalMemberOpen}
+        member={modalMember}
+        isCeo={modalMemberIsCeo}
       />
     </div>
   );
