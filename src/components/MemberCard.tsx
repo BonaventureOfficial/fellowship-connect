@@ -17,8 +17,7 @@ export function MemberCard({
   const [open, setOpen] = useState(false);
   const avatar = useAvatarUrl(member.avatar_url);
   const verified =
-  String(member.status ?? "").trim().toLocaleLowerCase("fr") ===
-  "vérifié";
+    String(member.status ?? "").trim().toLocaleLowerCase("fr") === "vérifié";
   const name = fullName(member) || "Membre";
 
   // Récupération automatique du rôle pour attribuer le bon badge
@@ -30,12 +29,12 @@ export function MemberCard({
 
   return (
     <article className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40">
-      {/* Avatar avec contour dégradé */}
+      {/* Avatar avec contour dégradé - Clic pour ouvrir la photo et le profil */}
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={`Voir la photo de ${name}`}
-        className="lf-ring-gradient shrink-0 rounded-full p-[2.5px] transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        aria-label={`Voir le profil et la photo de ${name}`}
+        className="lf-ring-gradient shrink-0 rounded-full p-[2.5px] transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
       >
         <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-card text-lg font-bold text-foreground">
           {member.avatar_url ? (
@@ -50,11 +49,16 @@ export function MemberCard({
         </div>
       </button>
 
-      {/* Informations membre */}
-      <div className="min-w-0 flex-1">
+      {/* Informations membre - Clic pour ouvrir la fiche profil complète */}
+      <div
+        className="min-w-0 flex-1 cursor-pointer"
+        onClick={() => setOpen(true)}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 truncate">
-            <p className="truncate text-sm font-semibold text-foreground">{name}</p>
+            <p className="truncate text-sm font-semibold text-foreground hover:text-primary transition-colors">
+              {name}
+            </p>
             {/* Badge officiel : Platinum pour le CEO, Bleu pour les membres vérifiés */}
             {verified && (
               <PlatinumBadge
@@ -63,8 +67,10 @@ export function MemberCard({
               />
             )}
           </div>
-          {/* Bouton Suivre / Abonné */}
-          <FollowButton targetMember={member} />
+          {/* Bouton Suivre / Abonné (empêche la propagation du clic vers la modale) */}
+          <div onClick={(e) => e.stopPropagation()}>
+            <FollowButton targetMember={member} />
+          </div>
         </div>
 
         <p className="mt-1 font-mono text-[0.72rem] tracking-wide text-muted-foreground">
@@ -88,7 +94,7 @@ export function MemberCard({
           </span>
         </div>
 
-        {/* Statut officiel uniquement (sans étiquette textuelle CEO/Admin) */}
+        {/* Statut officiel uniquement */}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.68rem] font-semibold ${
@@ -108,9 +114,11 @@ export function MemberCard({
       <AvatarViewer
         open={open}
         onOpenChange={setOpen}
+        member={member}
         src={member.avatar_url}
         name={name}
         serial={member.serial}
+        isCeo={isCeo}
       />
     </article>
   );
