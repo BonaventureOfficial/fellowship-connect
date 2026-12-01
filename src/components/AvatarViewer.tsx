@@ -125,8 +125,8 @@ export function AvatarViewer({
               Biographie
             </p>
             <p className="text-xs text-foreground/90 leading-relaxed italic">
-              {member?.bio && member.bio.trim().length > 0
-                ? `« ${member.bio.trim()} »`
+              {(member as { bio?: string | null } | null | undefined)?.bio?.trim()
+                ? `« ${(member as { bio?: string | null }).bio!.trim()} »`
                 : "Membre engagé au sein de la communauté Living Fellowship."}
             </p>
           </div>
