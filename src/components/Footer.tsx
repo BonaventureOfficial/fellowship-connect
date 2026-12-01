@@ -1574,6 +1574,21 @@ export function Footer() {
   const isHomeActive = currentPath === "/";
   const isProfileActive = currentPath === "/profil";
 
+  const { user } = useAuth();
+  const { data: myMember = null } = useQuery({
+    queryKey: ["my-member-status", user?.id],
+    enabled: !!user,
+    queryFn: async (): Promise<Member | null> => {
+      const { data, error } = await supabase
+        .from("members")
+        .select("id,user_id,first_name,last_name,avatar_url,serial,status")
+        .eq("user_id", user!.id)
+        .maybeSingle();
+      if (error) return null;
+      return (data as Member | null) ?? null;
+    },
+  });
+
   // Automatically open the Reels modal for a shared Reel link.
   useEffect(() => {
     const sharedVideoId = new URLSearchParams(

@@ -638,6 +638,7 @@ function VideoCard({
   onToggleLike,
   authorStatus,
   authorIsCeo = false,
+  onAuthorClick,
 }: {
   video: VideoPost;
   isVerifiedMember: boolean;
@@ -648,6 +649,7 @@ function VideoCard({
   onToggleLike: () => void;
   authorStatus?: string | null;
   authorIsCeo?: boolean;
+  onAuthorClick?: (a: { user_id: string; author_name: string; author_avatar: string | null; author_serial: string | null }) => void;
 }) {
   const [localViewsCount, setLocalViewsCount] = useState<number>(
     video.views_count || 0
