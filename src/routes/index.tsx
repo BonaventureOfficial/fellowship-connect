@@ -990,7 +990,7 @@ function VideoCard({
               }`}
             />
             <span>{isLikedByMe ? "Aimé" : "J'aime"}</span>
-            <span className="rounded-full bg-purple-500/20 px-1.5 py-0.5 text-[0.65rem] font-bold text-purple-300">
+            <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[0.65rem] font-bold text-primary">
               {video.likes_count || 0}
             </span>
           </button>
@@ -1057,8 +1057,8 @@ function HomeComponent() {
         last_name: author.author_name.split(" ").slice(1).join(" "),
         avatar_url: author.author_avatar,
         serial: author.author_serial,
-        status: "Vérifié",
-        created_at: new Date().toISOString(),
+        status: "Membre",
+        created_at: "",
       });
     }
     setModalMemberIsCeo(rolesMap.get(author.user_id)?.includes("ceo") ?? false);
@@ -1596,6 +1596,7 @@ function HomeComponent() {
     )?.status ?? null
   }
   authorIsCeo={rolesMap.get(vid.user_id)?.includes("ceo") ?? false}
+  onAuthorClick={handleOpenAuthorProfile}
 />
 
                 ))}

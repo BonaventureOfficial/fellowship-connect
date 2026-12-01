@@ -26,3 +26,7 @@
 
 ## Présentation médiatique épurée
 - [ ] Retirer la photo de groupe par défaut, les annonces et toutes les devises ; vérifier l’ouverture et la navigation.
+
+## Profils et lisibilité de l’accueil
+- [x] Ouvrir la fiche complète d’un auteur depuis sa photo sur l’accueil, comme dans la recherche ; profil réel vérifié sur téléphone avec photo, date d’adhésion et biographie.
+- [x] Garder le nombre de j’aime visible en mode jour ; contraste et affichage vérifiés sur 30 vidéos, sans erreur navigateur.
