@@ -966,11 +966,11 @@ function VideoCard({
           </p>
         )}
 
-        <div className="mt-3 flex items-center justify-between border-t border-border/60 pt-3">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-2 border-t border-border/60 pt-3">
           <button
             type="button"
             onClick={onToggleLike}
-            className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all active:scale-95 ${
+            className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-all active:scale-95 ${
               isLikedByMe
                 ? "border border-purple-500/40 bg-purple-600/20 text-purple-400 shadow-sm shadow-purple-500/20"
                 : "border border-border bg-card text-muted-foreground hover:border-purple-500/40 hover:text-purple-400"
@@ -998,7 +998,7 @@ function VideoCard({
           <button
             type="button"
             onClick={onOpenComments}
-            className="flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-all hover:border-primary/50 hover:text-foreground active:scale-95"
+            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-all hover:border-primary/50 hover:text-foreground active:scale-95"
             title="Ouvrir les commentaires"
           >
             <MessageCircle className="h-4 w-4 text-primary" />
@@ -1011,7 +1011,7 @@ function VideoCard({
           <button
             type="button"
             onClick={onOpenShare}
-            className="flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-all hover:border-primary/50 hover:text-foreground active:scale-95"
+            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-all hover:border-primary/50 hover:text-foreground active:scale-95"
             title="Partager"
           >
             <Share2 className="h-4 w-4" />

@@ -1022,28 +1022,28 @@ function ProfilComponent() {
               <Button
                 type="button"
                 variant="outline"
-                className="w-full justify-between rounded-xl py-5"
+                className="w-full flex-col items-start gap-1 whitespace-normal rounded-xl py-4 text-left sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                 onClick={() => void navigate({ to: "/parametres" })}
               >
-                <div className="flex items-center gap-2.5">
-                  <SlidersHorizontal className="h-4 w-4 text-primary" />
-                  <span className="font-semibold text-sm">Paramètres avancés du compte</span>
-                </div>
-                <span className="text-xs text-muted-foreground">Vérification, Sécurité →</span>
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <SlidersHorizontal className="h-4 w-4 shrink-0 text-primary" />
+                  <span className="min-w-0 font-semibold text-sm">Paramètres avancés du compte</span>
+                </span>
+                <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground">Vérification, Sécurité →</span>
               </Button>
 
               {isCeo && (
                 <Button
                   type="button"
                   variant="secondary"
-                  className="w-full justify-between rounded-xl py-5 font-semibold uppercase tracking-wider"
+                  className="w-full flex-col items-start gap-1 whitespace-normal rounded-xl py-4 font-semibold uppercase tracking-wider text-left sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                   onClick={() => void navigate({ to: "/ceo" })}
                 >
-                  <div className="flex items-center gap-2.5">
-                    <Crown className="h-4 w-4 text-amber-500" />
-                    <span>Espace CEO</span>
-                  </div>
-                  <span className="text-xs font-normal">Administration →</span>
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <Crown className="h-4 w-4 shrink-0 text-amber-500" />
+                    <span className="min-w-0">Espace CEO</span>
+                  </span>
+                  <span className="shrink-0 whitespace-nowrap text-xs font-normal normal-case tracking-normal">Administration →</span>
                 </Button>
               )}
             </div>
