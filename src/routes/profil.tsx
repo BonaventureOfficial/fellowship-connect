@@ -217,7 +217,7 @@ function ProfilComponent() {
       if (vidsErr || !vids) return [];
 
       // Conserver l'ordre chronologique des likes
-      const idMap = new Map(vids.map((v) => [v.id, v as CreatorVideo]));
+      const idMap = new Map(vids.map((v: any) => [v.id, v as CreatorVideo]));
       return videoIds
         .map((id) => idMap.get(id))
         .filter((v): v is CreatorVideo => Boolean(v));
@@ -256,7 +256,7 @@ function ProfilComponent() {
 
       if (vidsErr || !vids) return [];
 
-      const idMap = new Map(vids.map((v) => [v.id, v as CreatorVideo]));
+      const idMap = new Map(vids.map((v: any) => [v.id, v as CreatorVideo]));
       return uniqueIds
         .map((id) => idMap.get(id))
         .filter((v): v is CreatorVideo => Boolean(v));
