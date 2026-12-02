@@ -1,4 +1,5 @@
 import { mediaClient } from "@/lib/media-client";
+import type { Article } from "@/lib/article-content";
 
 export const articleColumns = "id,user_id,kind,title,standfirst,body_html,image_url,image_caption,author_name,author_avatar,author_serial,created_at";
 
@@ -10,14 +11,14 @@ export function articleError(error: { code?: string; message: string }) {
   return error.message;
 }
 
-export async function fetchArticles() {
+export async function fetchArticles(): Promise<Article[]> {
   const { data, error } = await mediaClient.from("gazzeta_articles").select(articleColumns).order("created_at", { ascending: false }).limit(100);
   if (error) throw new Error(articleError(error));
-  return data;
+  return (data as unknown as Article[]) || [];
 }
 
-export async function fetchArticle(id: string) {
+export async function fetchArticle(id: string): Promise<Article | null> {
   const { data, error } = await mediaClient.from("gazzeta_articles").select(articleColumns).eq("id", id).maybeSingle();
   if (error) throw new Error(articleError(error));
-  return data;
+  return (data as unknown as Article) || null;
 }
