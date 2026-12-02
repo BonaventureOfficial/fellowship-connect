@@ -12,9 +12,11 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CeoRouteImport } from './routes/ceo'
+import { Route as GazzetaRouteImport } from './routes/gazzeta'
 import { Route as ParametresRouteImport } from './routes/parametres'
 import { Route as ProfilRouteImport } from './routes/profil'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as GazzetaArticleIdRouteImport } from './routes/gazzeta_.$articleId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -29,6 +31,11 @@ const AuthRoute = AuthRouteImport.update({
 const CeoRoute = CeoRouteImport.update({
   id: '/ceo',
   path: '/ceo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GazzetaRoute = GazzetaRouteImport.update({
+  id: '/gazzeta',
+  path: '/gazzeta',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ParametresRoute = ParametresRouteImport.update({
@@ -46,55 +53,85 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GazzetaArticleIdRoute = GazzetaArticleIdRouteImport.update({
+  id: '/gazzeta_/$articleId',
+  path: '/gazzeta/$articleId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/ceo': typeof CeoRoute
+  '/gazzeta': typeof GazzetaRoute
   '/parametres': typeof ParametresRoute
   '/profil': typeof ProfilRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/gazzeta/$articleId': typeof GazzetaArticleIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/ceo': typeof CeoRoute
+  '/gazzeta': typeof GazzetaRoute
   '/parametres': typeof ParametresRoute
   '/profil': typeof ProfilRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/gazzeta/$articleId': typeof GazzetaArticleIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/ceo': typeof CeoRoute
+  '/gazzeta': typeof GazzetaRoute
   '/parametres': typeof ParametresRoute
   '/profil': typeof ProfilRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/gazzeta_/$articleId': typeof GazzetaArticleIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/ceo' | '/parametres' | '/profil' | '/reset-password'
+    | '/'
+    | '/auth'
+    | '/ceo'
+    | '/gazzeta'
+    | '/parametres'
+    | '/profil'
+    | '/reset-password'
+    | '/gazzeta/$articleId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/ceo' | '/parametres' | '/profil' | '/reset-password'
+  to:
+    | '/'
+    | '/auth'
+    | '/ceo'
+    | '/gazzeta'
+    | '/parametres'
+    | '/profil'
+    | '/reset-password'
+    | '/gazzeta/$articleId'
   id:
     | '__root__'
     | '/'
     | '/auth'
     | '/ceo'
+    | '/gazzeta'
     | '/parametres'
     | '/profil'
     | '/reset-password'
+    | '/gazzeta_/$articleId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
   CeoRoute: typeof CeoRoute
+  GazzetaRoute: typeof GazzetaRoute
   ParametresRoute: typeof ParametresRoute
   ProfilRoute: typeof ProfilRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  GazzetaArticleIdRoute: typeof GazzetaArticleIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -120,6 +157,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CeoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/gazzeta': {
+      id: '/gazzeta'
+      path: '/gazzeta'
+      fullPath: '/gazzeta'
+      preLoaderRoute: typeof GazzetaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/parametres': {
       id: '/parametres'
       path: '/parametres'
@@ -141,6 +185,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/gazzeta_/$articleId': {
+      id: '/gazzeta_/$articleId'
+      path: '/gazzeta/$articleId'
+      fullPath: '/gazzeta/$articleId'
+      preLoaderRoute: typeof GazzetaArticleIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -148,9 +199,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
   CeoRoute: CeoRoute,
+  GazzetaRoute: GazzetaRoute,
   ParametresRoute: ParametresRoute,
   ProfilRoute: ProfilRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  GazzetaArticleIdRoute: GazzetaArticleIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

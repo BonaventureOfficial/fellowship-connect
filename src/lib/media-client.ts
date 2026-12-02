@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
+import type { Article } from "@/lib/article-content";
 
 // Media contracts remain separate while Cloud is restoring and generated
 // schema types cannot be refreshed. Reuse the existing authenticated client.
@@ -54,6 +55,7 @@ type MediaDatabase = Omit<Database, "public"> & {
       videos: MediaTable<VideoRow, "user_id" | "author_name" | "type" | "title" | "video_url">;
       video_comments: MediaTable<CommentRow, "video_id" | "user_id" | "author_name" | "content">;
       video_likes: MediaTable<LikeRow, "video_id" | "user_id">;
+      gazzeta_articles: MediaTable<Article, "user_id" | "kind" | "title" | "body_html" | "author_name">;
     };
     Functions: Database["public"]["Functions"] & {
       record_video_view: { Args: { p_video_id: string }; Returns: boolean };

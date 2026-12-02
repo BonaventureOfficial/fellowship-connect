@@ -279,3 +279,13 @@
 .lf-ring-gradient {
   background: linear-gradient(135deg, oklch(0.68 0.22 45), oklch(0.85 0.18 85));
 }
+
+.gazzeta-body { overflow-wrap: anywhere; line-height: 1.9; color: var(--foreground); }
+.gazzeta-body p { margin-bottom: 1em; }
+.gazzeta-body h2 { font-family: Georgia, serif; font-size: 1.5rem; font-weight: 700; margin: 1.25em 0 .5em; line-height: 1.35; }
+.gazzeta-body h3 { font-size: 1.125rem; font-weight: 700; margin: 1em 0 .5em; }
+.gazzeta-body ul { list-style: disc; padding-left: 1.5em; }
+.gazzeta-body ol { list-style: decimal; padding-left: 1.5em; }
+.gazzeta-body blockquote { border-left: 3px solid var(--primary); padding-left: 1em; margin: 1em 0; font-style: italic; color: var(--muted-foreground); }
+.gazzeta-body a { color: var(--primary); text-decoration: underline; }
+.gazzeta-body hr { margin: 1.5em 0; border-color: var(--border); }

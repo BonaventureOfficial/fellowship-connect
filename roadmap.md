@@ -1,5 +1,10 @@
 # Migration progressive vers le Supabase personnel
 
+## Gazzeta
+- [ ] Ajouter l’onglet Gazzeta et la lecture des articles texte/photo.
+- [ ] Activer Photo et Texte dans Publier avec titre, chapeau, corps mis en forme et aperçu.
+- [ ] Vérifier l’enregistrement sur la base personnelle et l’affichage après publication, sur téléphone et ordinateur.
+
 - [x] Inventorier les fonctions existantes et les dépendances au service actuel.
 - [ ] Obtenir l’export officiel de la source, comptes compris. Export prêt sur Drive ; blocage : nouvelle autorisation Google refusée, fichier inaccessible.
 - [ ] Établir un accès sécurisé au projet de destination. Adresse publique confirmée ; blocage : aucun accès administrateur confirmé.
