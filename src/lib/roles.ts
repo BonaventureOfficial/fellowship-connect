@@ -24,13 +24,17 @@ export function useRolesMap() {
   return { rolesMap: map, isLoading: query.isLoading };
 }
 
+/** Seul compte autorisé à voir l'espace CEO dans l'interface (la base reste l'autorité). */
+export const FOUNDER_CEO_ID = "21b15285-ca01-4220-af5d-01d64f174ae9";
+
 export function useMyRoles(userId?: string | null) {
   const { rolesMap, isLoading } = useRolesMap();
   const roles = userId ? (rolesMap.get(userId) ?? []) : [];
+  const isCeo = userId === FOUNDER_CEO_ID && roles.includes("ceo");
   return {
     roles,
-    isCeo: roles.includes("ceo"),
-    isAdmin: roles.includes("admin") || roles.includes("ceo"),
+    isCeo,
+    isAdmin: isCeo || roles.includes("admin"),
     isLoading,
   };
 }

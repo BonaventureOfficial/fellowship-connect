@@ -15,3 +15,4 @@
 - External database migration uses an isolated destination and a verified cutover; currently connected database tools target the source and must never be treated as destination access.
 - New community media uploads use the shared browser upload adapter with the current authenticated session; persist the returned media URL and preserve legacy storage reads. Verification portraits must retain private owner/staff access before switching providers.
 - Retired frontend sections are removed with their route, query hooks and exclusive components; preserve stored data and audit history unless a separate database cleanup is requested, to avoid affecting migration backups.
+- The CEO UI (Espace CEO, Add Admin) is shown only to FOUNDER_CEO_ID in src/lib/roles.ts with the ceo role; admin tiles need admin role. Why: extra ceo rows exist in the external DB, UI must never expose CEO tools to others.
