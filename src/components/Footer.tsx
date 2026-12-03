@@ -29,7 +29,10 @@ import {
   Copy,
   ExternalLink,
   Check,
+  Newspaper,
 } from "lucide-react";
+import { ArticleEditor } from "@/components/ArticleEditor";
+import type { ArticleKind } from "@/lib/article-content";
 
 type MediaType = "video" | "reel" | "photo" | "text";
 
@@ -850,9 +853,10 @@ interface PublishModalProps {
   open: boolean;
   defaultType?: MediaType;
   onClose: () => void;
+  onOpenArticle: (kind: ArticleKind) => void;
 }
 
-function PublishModal({ open, defaultType = "video", onClose }: PublishModalProps) {
+function PublishModal({ open, defaultType = "video", onClose, onOpenArticle }: PublishModalProps) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -1094,22 +1098,22 @@ function PublishModal({ open, defaultType = "video", onClose }: PublishModalProp
 
             <button
               type="button"
-              disabled
-              className="flex flex-col items-center gap-1.5 rounded-2xl border border-dashed border-border/50 bg-muted/10 p-2.5 text-center text-muted-foreground/50 opacity-60 cursor-not-allowed"
+              onClick={() => onOpenArticle("photo")}
+              disabled={uploading}
+              className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-muted/20 p-2.5 text-center text-muted-foreground transition-all hover:border-primary/50 hover:text-foreground"
             >
               <ImageIcon className="h-5 w-5" />
               <span className="text-[0.72rem] font-medium">Photo</span>
-              <span className="text-[0.55rem] uppercase font-bold text-accent">Bientôt</span>
             </button>
 
             <button
               type="button"
-              disabled
-              className="flex flex-col items-center gap-1.5 rounded-2xl border border-dashed border-border/50 bg-muted/10 p-2.5 text-center text-muted-foreground/50 opacity-60 cursor-not-allowed"
+              onClick={() => onOpenArticle("text")}
+              disabled={uploading}
+              className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-muted/20 p-2.5 text-center text-muted-foreground transition-all hover:border-primary/50 hover:text-foreground"
             >
               <FileText className="h-5 w-5" />
               <span className="text-[0.72rem] font-medium">Texte</span>
-              <span className="text-[0.55rem] uppercase font-bold text-accent">Bientôt</span>
             </button>
           </div>
 
@@ -1567,11 +1571,13 @@ export function Footer() {
   const [showPublishModal, setShowPublishModal] = useState(false);
   const [publishDefaultType, setPublishDefaultType] =
     useState<MediaType>("video");
+  const [articleKind, setArticleKind] = useState<ArticleKind | null>(null);
 
   const routerState = useRouterState();
   const currentPath = routerState.location.pathname;
 
   const isHomeActive = currentPath === "/";
+  const isGazzetaActive = currentPath.startsWith("/gazzeta");
   const isProfileActive = currentPath === "/profil";
 
   const { user } = useAuth();
@@ -1727,7 +1733,20 @@ export function Footer() {
             </button>
           </li>
 
-          {/* 4. Profil */}
+          {/* 4. Gazzeta */}
+          <li className="flex-1">
+            <Link
+              to="/gazzeta"
+              className="group flex flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <span className={`relative flex h-8 w-11 items-center justify-center rounded-xl transition-all ${isGazzetaActive ? "bg-primary/15 text-primary" : "text-muted-foreground group-hover:text-foreground"}`}>
+                <Newspaper className="h-5 w-5" />
+              </span>
+              <span className={isGazzetaActive ? "font-semibold text-primary" : ""}>Gazzeta</span>
+            </Link>
+          </li>
+
+          {/* 5. Profil */}
           <li className="flex-1">
             <Link
               to="/profil"
@@ -1790,7 +1809,29 @@ export function Footer() {
         open={showPublishModal}
         defaultType={publishDefaultType}
         onClose={() => setShowPublishModal(false)}
+        onOpenArticle={(kind) => {
+          setShowPublishModal(false);
+          setArticleKind(kind);
+        }}
       />
+
+      {articleKind && (
+        <ArticleEditor
+          kind={articleKind}
+          member={myMember}
+          userId={user?.id}
+          onClose={() => setArticleKind(null)}
+          onKindChange={(kind) => {
+            if (kind === "photo" || kind === "text") {
+              setArticleKind(kind);
+              return;
+            }
+            setArticleKind(null);
+            setPublishDefaultType(kind);
+            setShowPublishModal(true);
+          }}
+        />
+      )}
     </>
   );
 }
