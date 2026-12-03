@@ -6,6 +6,7 @@ import { mediaClient } from "@/lib/media-client";
 import { uploadMedia, validateMediaFile } from "@/lib/media-upload";
 import { useAuth } from "@/hooks/useAuth";
 import type { Member } from "@/lib/members";
+import { ArticleEditor } from "@/components/ArticleEditor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -889,6 +890,20 @@ function PublishModal({ open, defaultType = "video", onClose }: PublishModalProp
   if (!open) return null;
 
   const isVerified = member?.status === "Vérifié";
+
+  if (open && (mediaType === "photo" || mediaType === "text")) {
+    return (
+      <ArticleEditor
+        kind={mediaType}
+        member={member}
+        userId={user?.id}
+        onKindChange={(k) => {
+          setMediaType(k as MediaType);
+        }}
+        onClose={handleClose}
+      />
+    );
+  }
   const fileSizeMb = file ? (file.size / (1024 * 1024)).toFixed(1) : null;
   const isLargeFile = file ? file.size > 50 * 1024 * 1024 : false;
 
@@ -1095,22 +1110,36 @@ function PublishModal({ open, defaultType = "video", onClose }: PublishModalProp
 
             <button
               type="button"
-              disabled
-              className="flex flex-col items-center gap-1.5 rounded-2xl border border-dashed border-border/50 bg-muted/10 p-2.5 text-center text-muted-foreground/50 opacity-60 cursor-not-allowed"
+              onClick={() => {
+                setMediaType("photo");
+                handleReset();
+              }}
+              disabled={uploading}
+              className={`flex flex-col items-center gap-1.5 rounded-2xl border p-2.5 text-center transition-all ${
+                mediaType === "photo"
+                  ? "border-primary bg-primary/15 text-primary shadow-sm"
+                  : "border-border bg-muted/20 text-muted-foreground hover:text-foreground"
+              }`}
             >
               <ImageIcon className="h-5 w-5" />
-              <span className="text-[0.72rem] font-medium">Photo</span>
-              <span className="text-[0.55rem] uppercase font-bold text-accent">Bientôt</span>
+              <span className="text-[0.72rem] font-bold">Photo</span>
             </button>
 
             <button
               type="button"
-              disabled
-              className="flex flex-col items-center gap-1.5 rounded-2xl border border-dashed border-border/50 bg-muted/10 p-2.5 text-center text-muted-foreground/50 opacity-60 cursor-not-allowed"
+              onClick={() => {
+                setMediaType("text");
+                handleReset();
+              }}
+              disabled={uploading}
+              className={`flex flex-col items-center gap-1.5 rounded-2xl border p-2.5 text-center transition-all ${
+                mediaType === "text"
+                  ? "border-primary bg-primary/15 text-primary shadow-sm"
+                  : "border-border bg-muted/20 text-muted-foreground hover:text-foreground"
+              }`}
             >
               <FileText className="h-5 w-5" />
-              <span className="text-[0.72rem] font-medium">Texte</span>
-              <span className="text-[0.55rem] uppercase font-bold text-accent">Bientôt</span>
+              <span className="text-[0.72rem] font-bold">Texte</span>
             </button>
           </div>
 
