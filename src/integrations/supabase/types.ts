@@ -23,6 +23,7 @@ export type Database = {
           parent_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           announcement_id: string
           content: string
@@ -63,6 +64,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           announcement_id: string
           created_at?: string
@@ -98,6 +100,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           bg_color?: string
@@ -129,15 +132,16 @@ export type Database = {
           action: string
           actor_id: string | null
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           id: string
           target_user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           target_user_id?: string | null
         }
@@ -145,9 +149,55 @@ export type Database = {
           action?: string
           actor_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           target_user_id?: string | null
+        }
+        Relationships: []
+      }
+      gazzeta_articles: {
+        Row: {
+          author_avatar: string | null
+          author_name: string
+          author_serial: string | null
+          body_html: string
+          created_at: string
+          id: string
+          image_caption: string
+          image_url: string | null
+          kind: string
+          standfirst: string
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_avatar?: string | null
+          author_name?: string
+          author_serial?: string | null
+          body_html?: string
+          created_at?: string
+          id?: string
+          image_caption?: string
+          image_url?: string | null
+          kind: string
+          standfirst?: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          author_avatar?: string | null
+          author_name?: string
+          author_serial?: string | null
+          body_html?: string
+          created_at?: string
+          id?: string
+          image_caption?: string
+          image_url?: string | null
+          kind?: string
+          standfirst?: string
+          title?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -158,6 +208,7 @@ export type Database = {
           following_user_id: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           follower_user_id: string
@@ -185,6 +236,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -218,6 +270,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -249,6 +302,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           approvals_count?: number
           birth_date: string
@@ -291,6 +345,7 @@ export type Database = {
           id: string
           request_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_id: string
           approve: boolean
@@ -327,6 +382,7 @@ export type Database = {
           user_id: string
           video_id: string
         }
+        ComputedFields: never
         Insert: {
           author_avatar?: string | null
           author_name: string
@@ -373,6 +429,7 @@ export type Database = {
           user_id: string
           video_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -402,6 +459,7 @@ export type Database = {
           user_id: string
           video_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -442,6 +500,7 @@ export type Database = {
           video_url: string
           views_count: number | null
         }
+        ComputedFields: never
         Insert: {
           author_avatar?: string | null
           author_name?: string | null
@@ -491,9 +550,12 @@ export type Database = {
         Returns: boolean
       }
       lf_add_admin: { Args: { _email: string }; Returns: undefined }
-      lf_delete_my_account: { Args: never; Returns: undefined }
+      lf_delete_my_account: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       lf_list_admins: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           email: string
           role: string
