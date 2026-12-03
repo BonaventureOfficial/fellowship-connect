@@ -887,11 +887,33 @@ function PublishModal({ open, defaultType = "video", onClose }: PublishModalProp
     },
   });
 
+  const handleReset = () => {
+    if (videoPreviewUrl) {
+      URL.revokeObjectURL(videoPreviewUrl);
+    }
+    setFile(null);
+    setVideoPreviewUrl(null);
+    setDuration(null);
+    setUploadProgress(0);
+    setErrorMsg(null);
+  };
+
+  const handleClose = () => {
+    if (uploading) return;
+    handleReset();
+    setTitle("");
+    setDescription("");
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    setMediaType("video");
+    onClose();
+  };
+
   if (!open) return null;
 
   const isVerified = member?.status === "Vérifié";
 
-  if (open && (mediaType === "photo" || mediaType === "text")) {
+  if (mediaType === "photo" || mediaType === "text") {
     return (
       <ArticleEditor
         kind={mediaType}
@@ -904,6 +926,7 @@ function PublishModal({ open, defaultType = "video", onClose }: PublishModalProp
       />
     );
   }
+
   const fileSizeMb = file ? (file.size / (1024 * 1024)).toFixed(1) : null;
   const isLargeFile = file ? file.size > 50 * 1024 * 1024 : false;
 
@@ -940,26 +963,6 @@ function PublishModal({ open, defaultType = "video", onClose }: PublishModalProp
     tempVideo.onerror = () => {
       setErrorMsg("Impossible de lire la durée de la vidéo. Assurez-vous que le format est compatible.");
     };
-  };
-
-  const handleReset = () => {
-    if (videoPreviewUrl) {
-      URL.revokeObjectURL(videoPreviewUrl);
-    }
-    setFile(null);
-    setVideoPreviewUrl(null);
-    setDuration(null);
-    setUploadProgress(0);
-    setErrorMsg(null);
-  };
-
-  const handleClose = () => {
-    handleReset();
-    setTitle("");
-    setDescription("");
-    setErrorMsg(null);
-    setSuccessMsg(null);
-    onClose();
   };
 
   const formatDuration = (seconds: number) => {
