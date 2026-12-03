@@ -29,6 +29,7 @@ import {
   Copy,
   ExternalLink,
   Check,
+  Newspaper,
 } from "lucide-react";
 
 type MediaType = "video" | "reel" | "photo" | "text";
@@ -1572,6 +1573,7 @@ export function Footer() {
   const currentPath = routerState.location.pathname;
 
   const isHomeActive = currentPath === "/";
+  const isGazzetaActive = currentPath.startsWith("/gazzeta");
   const isProfileActive = currentPath === "/profil";
 
   const { user } = useAuth();
@@ -1663,7 +1665,38 @@ export function Footer() {
             </Link>
           </li>
 
-          {/* 2. Réels */}
+          {/* 2. Gazzeta */}
+          <li className="flex-1">
+            <Link
+              to="/gazzeta"
+              className="group flex flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <span
+                className={`relative flex h-8 w-11 items-center justify-center rounded-xl transition-all ${
+                  isGazzetaActive
+                    ? "bg-primary/15 text-primary font-semibold"
+                    : "text-muted-foreground group-hover:text-foreground"
+                }`}
+              >
+                <Newspaper
+                  className={`h-5 w-5 ${
+                    isGazzetaActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                  }`}
+                  strokeWidth={1.8}
+                />
+              </span>
+
+              <span
+                className={
+                  isGazzetaActive ? "text-primary font-semibold" : ""
+                }
+              >
+                Gazzeta
+              </span>
+            </Link>
+          </li>
+
+          {/* 3. Réels */}
           <li className="flex-1">
             <button
               type="button"
@@ -1699,7 +1732,7 @@ export function Footer() {
             </button>
           </li>
 
-          {/* 3. Publier */}
+          {/* 4. Publier */}
           <li className="flex-1">
             <button
               type="button"
@@ -1727,7 +1760,7 @@ export function Footer() {
             </button>
           </li>
 
-          {/* 4. Profil */}
+          {/* 5. Profil */}
           <li className="flex-1">
             <Link
               to="/profil"
