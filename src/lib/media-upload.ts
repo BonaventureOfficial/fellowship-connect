@@ -31,8 +31,17 @@ export async function uploadMedia(
   onProgress?: (percent: number, loaded: number, total: number) => void,
 ): Promise<string> {
   validateMediaFile(file, kind);
-  const { data: { session }, error } = await supabase.auth.getSession();
+  const { data: { session: currentSession }, error } = await supabase.auth.getSession();
   if (error) throw error;
+  let session = currentSession;
+  // Renew an expiring session before sending a potentially large file.
+  if (session?.expires_at && session.expires_at * 1000 <= Date.now() + 60_000) {
+    const refreshed = await supabase.auth.refreshSession();
+    if (refreshed.error || !refreshed.data.session) {
+      throw new Error("Votre session a expiré. Reconnectez-vous avant d’envoyer le fichier.");
+    }
+    session = refreshed.data.session;
+  }
   if (!session?.access_token) throw new Error("Connectez-vous pour envoyer un fichier.");
   const form = new FormData();
   form.append("file", file);
@@ -46,6 +55,10 @@ export async function uploadMedia(
     };
     xhr.onload = () => {
       if (xhr.status < 200 || xhr.status >= 300) {
+        if (xhr.status === 401 || xhr.status === 403) {
+          reject(new Error(`Le service média refuse votre session (${xhr.status}). Reconnectez-vous ; si le refus persiste, sa connexion à votre base doit être corrigée.`));
+          return;
+        }
         reject(new Error(`Échec de l’envoi (${xhr.status}) : ${xhr.responseText}`));
         return;
       }
@@ -55,7 +68,7 @@ export async function uploadMedia(
         reject(err);
       }
     };
-    xhr.onerror = () => reject(new Error("Erreur réseau pendant l’envoi du fichier."));
+    xhr.onerror = () => reject(new Error("Le service média est injoignable ou bloque la connexion. Votre fichier n’a pas été publié ; vérifiez votre connexion puis réessayez."));
     xhr.ontimeout = () => reject(new Error("L’envoi a dépassé le délai autorisé."));
     xhr.onabort = () => reject(new Error("Envoi annulé."));
     xhr.send(form);

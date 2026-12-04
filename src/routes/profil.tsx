@@ -129,19 +129,20 @@ function ProfilComponent() {
   // Vidéo en cours de lecture plein écran/modal si cliquée
   const [selectedVideo, setSelectedVideo] = useState<CreatorVideo | null>(null);
 
-  const { data: followCounts } = useFollowCounts(user?.id);
+  const { data: followCounts, error: followError } = useFollowCounts(user?.id);
 
   // Récupération des données du membre connecté
   const { data: member } = useQuery({
     queryKey: ["my-member", user?.id],
     enabled: !!user,
     queryFn: async (): Promise<Member | null> => {
+      if (!user) return null;
       const { data, error } = await supabase
         .from("members")
         .select(
           "id,user_id,first_name,last_name,avatar_url,serial,status,created_at,referred_by",
         )
-        .eq("user_id", user!.id)
+        .eq("user_id", user.id)
         .maybeSingle();
       if (error) throw error;
       return (data as Member | null) ?? null;
@@ -150,7 +151,7 @@ function ProfilComponent() {
   const avatarSrc = useAvatarUrl(member?.avatar_url);
 
   // 1. Récupération de toutes les vidéos postées par le créateur connecté
-  const { data: myVideos = [], isLoading: loadingVideos } = useQuery({
+  const { data: myVideos = [], isLoading: loadingVideos, error: videosError, refetch: refetchVideos } = useQuery({
     queryKey: ["creator-videos", user?.id],
     enabled: !!user,
     queryFn: async (): Promise<CreatorVideo[]> => {
@@ -163,10 +164,7 @@ function ProfilComponent() {
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
-      if (error) {
-        console.error("Erreur chargement vidéos créateur:", error);
-        return [];
-      }
+      if (error) throw error;
       return (data ?? []) as CreatorVideo[];
     },
   });
@@ -193,7 +191,7 @@ function ProfilComponent() {
   );
 
   // 2. Bibliothèque : Vidéos aimées par l'utilisateur
-  const { data: likedVideos = [], isLoading: loadingLiked } = useQuery({
+  const { data: likedVideos = [], isLoading: loadingLiked, error: likedError, refetch: refetchLiked } = useQuery({
     queryKey: ["my-liked-videos", user?.id],
     enabled: !!user && mediaTab === "bibliotheque",
     queryFn: async (): Promise<CreatorVideo[]> => {
@@ -204,7 +202,8 @@ function ProfilComponent() {
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
-      if (likesErr || !likes || likes.length === 0) return [];
+      if (likesErr) throw likesErr;
+      if (!likes || likes.length === 0) return [];
 
       const videoIds = likes.map((l) => l.video_id);
       const { data: vids, error: vidsErr } = await mediaClient
@@ -214,7 +213,8 @@ function ProfilComponent() {
         )
         .in("id", videoIds);
 
-      if (vidsErr || !vids) return [];
+      if (vidsErr) throw vidsErr;
+      if (!vids) return [];
 
       // Conserver l'ordre chronologique des likes
       const idMap = new Map(vids.map((v: any) => [v.id, v as CreatorVideo]));
@@ -225,7 +225,7 @@ function ProfilComponent() {
   });
 
   // 3. Historique : Vidéos visionnées par l'utilisateur
-  const { data: historyVideos = [], isLoading: loadingHistory } = useQuery({
+  const { data: historyVideos = [], isLoading: loadingHistory, error: historyError, refetch: refetchHistory } = useQuery({
     queryKey: ["my-history-videos", user?.id],
     enabled: !!user && mediaTab === "historique",
     queryFn: async (): Promise<CreatorVideo[]> => {
@@ -237,7 +237,8 @@ function ProfilComponent() {
         .order("created_at", { ascending: false })
         .limit(30);
 
-      if (viewsErr || !views || views.length === 0) return [];
+      if (viewsErr) throw viewsErr;
+      if (!views || views.length === 0) return [];
 
       // Dédoublonnage des IDs dans l'ordre de vue récent
       const uniqueIds: string[] = [];
@@ -254,7 +255,8 @@ function ProfilComponent() {
         )
         .in("id", uniqueIds);
 
-      if (vidsErr || !vids) return [];
+      if (vidsErr) throw vidsErr;
+      if (!vids) return [];
 
       const idMap = new Map(vids.map((v: any) => [v.id, v as CreatorVideo]));
       return uniqueIds
@@ -540,7 +542,7 @@ function ProfilComponent() {
                 {/* 1. Publications */}
                 <div className="px-1 text-center">
                   <p className="text-base font-extrabold text-foreground sm:text-lg">
-                    {totalPublications}
+                    {loadingVideos || videosError ? "—" : totalPublications}
                   </p>
                   <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
                     Posts
@@ -551,7 +553,7 @@ function ProfilComponent() {
                 <div className="px-1 text-center">
                   <p className="flex items-center justify-center gap-0.5 text-base font-extrabold text-foreground sm:text-lg">
                     <Eye className="h-3 w-3 text-sky-500 hidden sm:inline" />
-                    <span>{totalViews}</span>
+                    <span>{loadingVideos || videosError ? "—" : totalViews}</span>
                   </p>
                   <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
                     Vues
@@ -562,7 +564,7 @@ function ProfilComponent() {
                 <div className="px-1 text-center">
                   <p className="flex items-center justify-center gap-0.5 text-base font-extrabold text-foreground sm:text-lg">
                     <Heart className="h-3 w-3 text-rose-500 fill-rose-500/30 hidden sm:inline" />
-                    <span>{totalLikes}</span>
+                    <span>{loadingVideos || videosError ? "—" : totalLikes}</span>
                   </p>
                   <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
                     J'aime
@@ -572,7 +574,7 @@ function ProfilComponent() {
                 {/* 4. Followers */}
                 <div className="px-1 text-center">
                   <p className="text-base font-extrabold text-foreground sm:text-lg">
-                    {followCounts ? followCounts.followersCount : 0}
+                    {followCounts ? followCounts.followersCount : "—"}
                   </p>
                   <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
                     Abonnés
@@ -582,13 +584,15 @@ function ProfilComponent() {
                 {/* 5. Abonnements */}
                 <div className="px-1 text-center">
                   <p className="text-base font-extrabold text-foreground sm:text-lg">
-                    {followCounts ? followCounts.followingCount : 0}
+                    {followCounts ? followCounts.followingCount : "—"}
                   </p>
                   <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
                     Suivis
                   </p>
                 </div>
               </div>
+
+              {(videosError || followError) && <p role="alert" className="mt-3 text-sm text-destructive">Impossible de charger certains compteurs. Vérifiez votre connexion puis réessayez.</p>}
 
               {/* Parrain lié si présent */}
               {member?.referred_by && (
@@ -665,6 +669,12 @@ function ProfilComponent() {
                   CONTENU DE L'ONGLET SÉLECTIONNÉ
                   =================================================== */}
               <div className="mt-5">
+                {(mediaTab === "historique" ? historyError : mediaTab === "bibliotheque" ? likedError : videosError) ? (
+                  <div role="alert" className="space-y-3 py-6 text-sm">
+                    <p className="text-destructive">Impossible de charger {mediaTab === "historique" ? "votre historique" : mediaTab === "bibliotheque" ? "vos vidéos aimées" : "vos publications"}. Vos données n’ont pas été supprimées.</p>
+                    <Button variant="outline" onClick={() => { void (mediaTab === "historique" ? refetchHistory() : mediaTab === "bibliotheque" ? refetchLiked() : refetchVideos()); }}>Réessayer</Button>
+                  </div>
+                ) : <>
                 {/* A. PUBLICATIONS (VIDÉOS STANDARDS) */}
                 {mediaTab === "publications" && (
                   <div>
@@ -992,6 +1002,7 @@ function ProfilComponent() {
                     )}
                   </div>
                 )}
+                </>}
               </div>
             </div>
           </div>

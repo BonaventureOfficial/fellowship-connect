@@ -920,7 +920,7 @@ function PublishModal({ open, defaultType = "video", onClose }: PublishModalProp
         member={member}
         userId={user?.id}
         onKindChange={(k) => {
-          setMediaType(k as MediaType);
+          setMediaType(k);
         }}
         onClose={handleClose}
       />
@@ -1039,6 +1039,7 @@ function PublishModal({ open, defaultType = "video", onClose }: PublishModalProp
       );
 
       queryClient.invalidateQueries({ queryKey: ["videos"] });
+      queryClient.invalidateQueries({ queryKey: ["creator-videos", user.id] });
 
       setTimeout(() => {
         handleClose();
@@ -1119,9 +1120,7 @@ function PublishModal({ open, defaultType = "video", onClose }: PublishModalProp
               }}
               disabled={uploading}
               className={`flex flex-col items-center gap-1.5 rounded-2xl border p-2.5 text-center transition-all ${
-                mediaType === "photo"
-                  ? "border-primary bg-primary/15 text-primary shadow-sm"
-                  : "border-border bg-muted/20 text-muted-foreground hover:text-foreground"
+                "border-border bg-muted/20 text-muted-foreground hover:text-foreground"
               }`}
             >
               <ImageIcon className="h-5 w-5" />
@@ -1136,9 +1135,7 @@ function PublishModal({ open, defaultType = "video", onClose }: PublishModalProp
               }}
               disabled={uploading}
               className={`flex flex-col items-center gap-1.5 rounded-2xl border p-2.5 text-center transition-all ${
-                mediaType === "text"
-                  ? "border-primary bg-primary/15 text-primary shadow-sm"
-                  : "border-border bg-muted/20 text-muted-foreground hover:text-foreground"
+                "border-border bg-muted/20 text-muted-foreground hover:text-foreground"
               }`}
             >
               <FileText className="h-5 w-5" />
@@ -1323,8 +1320,6 @@ function PublishModal({ open, defaultType = "video", onClose }: PublishModalProp
             onClick={handlePublish}
             disabled={
               uploading ||
-              mediaType === "photo" ||
-              mediaType === "text" ||
               !file ||
               !title.trim() ||
               (duration !== null && duration > 3600)
