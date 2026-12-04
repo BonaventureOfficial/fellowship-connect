@@ -40,6 +40,6 @@
 - [x] Diagnostiquer les refus de session et renouveler les sessions expirantes avant envoi ; tests exécutés.
 - [ ] Corriger la connexion de fellowship-media-api à la base personnelle : ses deux paramètres publics pointent toujours vers la source. Blocage : confirmation explicite de la modification du contrôle des sessions attendue ; ne pas modifier Cloudflare sans elle.
 - [x] Ne plus remplacer les erreurs de lecture du profil par des listes vides ou de faux zéros ; rafraîchir les publications après envoi.
-- [ ] Vérifier les compteurs et l’historique dans une session réelle du compte principal : 10 publications, 63 vues, 73 j’aime et 30 entrées récentes confirmées par lecture de la destination. Blocage : session du compte non disponible dans l’aperçu ; connexion demandée.
+- [x] Vérifier les compteurs et l’historique dans une session réelle du compte principal : données conservées dans la destination et affichage confirmé par Bonaventure dans l’aperçu le 4 décembre 2026.
 - [x] Vérifier les pages publiques et l’éditeur Photo/Texte sur téléphone : HTTP 200, aperçu affiché, aucun débordement ni erreur navigateur ; 12 tests réussis.
 - [ ] Confirmer le nouveau déploiement Cloudflare et un envoi réel après correction du service média. Blocage : déploiement externe et autorisation du changement de service média attendus.
