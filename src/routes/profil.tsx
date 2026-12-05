@@ -15,6 +15,7 @@ import { useFollowCounts } from "@/lib/follows";
 import { lfLogo } from "@/lib/assets";
 import { useAvatarUrl } from "@/lib/useAvatarUrl";
 import { uploadMedia } from "@/lib/media-upload";
+import { CreatorLibrary, VideoThumbGrid } from "@/components/CreatorLibrary";
 import {
   Settings,
   ArrowLeft,
@@ -80,7 +81,7 @@ export interface CreatorVideo {
   created_at: string;
 }
 
-type TabType = "publications" | "reels" | "bibliotheque" | "historique";
+type TabType = "bibliotheque" | "jaime" | "historique";
 
 function formatDate(iso: string) {
   try {
@@ -111,8 +112,8 @@ function ProfilComponent() {
 
   // Onglet principal : "profil" ou "parametres"
   const [activeTab, setActiveTab] = useState<"profil" | "parametres">("profil");
-  // Sous-onglets créateur : "publications" | "reels" | "bibliotheque" | "historique"
-  const [mediaTab, setMediaTab] = useState<TabType>("publications");
+  // Sous-onglets : "bibliotheque" (mes contenus) | "jaime" | "historique"
+  const [mediaTab, setMediaTab] = useState<TabType>("bibliotheque");
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -150,34 +151,21 @@ function ProfilComponent() {
   });
   const avatarSrc = useAvatarUrl(member?.avatar_url);
 
-  // 1. Récupération de toutes les vidéos postées par le créateur connecté
-  const { data: myVideos = [], isLoading: loadingVideos, error: videosError, refetch: refetchVideos } = useQuery({
-    queryKey: ["creator-videos", user?.id],
+  // 1. Statistiques créateur : uniquement les colonnes nécessaires aux compteurs
+  //    (la bibliothèque charge ensuite les contenus page par page).
+  const { data: myVideos = [], isLoading: loadingVideos, error: videosError } = useQuery({
+    queryKey: ["creator-stats", user?.id],
     enabled: !!user,
-    queryFn: async (): Promise<CreatorVideo[]> => {
+    queryFn: async (): Promise<Pick<CreatorVideo, "id" | "views_count" | "likes_count">[]> => {
       if (!user) return [];
       const { data, error } = await mediaClient
         .from("videos")
-        .select(
-          "id,user_id,author_name,author_serial,author_avatar,type,title,description,video_url,duration_seconds,likes_count,comments_count,views_count,shares_count,created_at",
-        )
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false });
-
+        .select("id,views_count,likes_count")
+        .eq("user_id", user.id);
       if (error) throw error;
-      return (data ?? []) as CreatorVideo[];
+      return data ?? [];
     },
   });
-
-  // Filtrage Publications (type 'video' ou différent de 'reel') vs Réels (type 'reel')
-  const publications = useMemo(
-    () => myVideos.filter((v) => v.type === "video" || v.type !== "reel"),
-    [myVideos],
-  );
-  const reels = useMemo(
-    () => myVideos.filter((v) => v.type === "reel"),
-    [myVideos],
-  );
 
   // Calcul dynamique des statistiques globales du créateur
   const totalPublications = myVideos.length;
@@ -193,14 +181,15 @@ function ProfilComponent() {
   // 2. Bibliothèque : Vidéos aimées par l'utilisateur
   const { data: likedVideos = [], isLoading: loadingLiked, error: likedError, refetch: refetchLiked } = useQuery({
     queryKey: ["my-liked-videos", user?.id],
-    enabled: !!user && mediaTab === "bibliotheque",
+    enabled: !!user && mediaTab === "jaime",
     queryFn: async (): Promise<CreatorVideo[]> => {
       if (!user) return [];
       const { data: likes, error: likesErr } = await supabase
         .from("video_likes")
         .select("video_id, created_at")
         .eq("user_id", user.id)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(48);
 
       if (likesErr) throw likesErr;
       if (!likes || likes.length === 0) return [];
@@ -604,405 +593,83 @@ function ProfilComponent() {
             </div>
 
             {/* ===================================================
-                BARRE D'ONGLETS : Publications | Réels | Bibliothèque | Historique
+                BARRE D'ONGLETS : Bibliothèque | J'aime | Historique
                 =================================================== */}
             <div className="mt-8 pt-4 border-t border-border/50">
-              <div className="grid grid-cols-4 gap-1 rounded-2xl bg-muted/30 p-1 border border-border/40">
-                {/* 1. Publications */}
-                <button
-                  type="button"
-                  onClick={() => setMediaTab("publications")}
-                  className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 rounded-xl text-xs font-semibold transition-all ${
-                    mediaTab === "publications"
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                  }`}
-                >
-                  <Grid className="h-3.5 w-3.5" />
-                  <span className="text-[0.7rem] sm:text-xs">Vidéos ({publications.length})</span>
-                </button>
-
-                {/* 2. Réels */}
-                <button
-                  type="button"
-                  onClick={() => setMediaTab("reels")}
-                  className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 rounded-xl text-xs font-semibold transition-all ${
-                    mediaTab === "reels"
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                  }`}
-                >
-                  <Film className="h-3.5 w-3.5" />
-                  <span className="text-[0.7rem] sm:text-xs">Réels ({reels.length})</span>
-                </button>
-
-                {/* 3. Bibliothèque */}
-                <button
-                  type="button"
-                  onClick={() => setMediaTab("bibliotheque")}
-                  className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 rounded-xl text-xs font-semibold transition-all ${
-                    mediaTab === "bibliotheque"
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                  }`}
-                >
-                  <Bookmark className="h-3.5 w-3.5" />
-                  <span className="text-[0.7rem] sm:text-xs">J'aime</span>
-                </button>
-
-                {/* 4. Historique */}
-                <button
-                  type="button"
-                  onClick={() => setMediaTab("historique")}
-                  className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-1 rounded-xl text-xs font-semibold transition-all ${
-                    mediaTab === "historique"
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                  }`}
-                >
-                  <History className="h-3.5 w-3.5" />
-                  <span className="text-[0.7rem] sm:text-xs">Historique</span>
-                </button>
+              <div className="grid grid-cols-3 gap-1 rounded-2xl bg-muted/30 p-1 border border-border/40">
+                {([
+                  { id: "bibliotheque", label: "Bibliothèque", icon: Bookmark },
+                  { id: "jaime", label: "J'aime", icon: Heart },
+                  { id: "historique", label: "Historique", icon: History },
+                ] as const).map(({ id, label, icon: Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setMediaTab(id)}
+                    aria-pressed={mediaTab === id}
+                    className={`flex items-center justify-center gap-1.5 py-2 px-1 rounded-xl text-xs font-semibold transition-all ${
+                      mediaTab === id
+                        ? "bg-primary text-primary-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    <span className="text-[0.7rem] sm:text-xs">{label}</span>
+                  </button>
+                ))}
               </div>
 
-              {/* ===================================================
-                  CONTENU DE L'ONGLET SÉLECTIONNÉ
-                  =================================================== */}
-              <div className="mt-5">
-                {(mediaTab === "historique" ? historyError : mediaTab === "bibliotheque" ? likedError : videosError) ? (
-                  <div role="alert" className="space-y-3 py-6 text-sm">
-                    <p className="text-destructive">Impossible de charger {mediaTab === "historique" ? "votre historique" : mediaTab === "bibliotheque" ? "vos vidéos aimées" : "vos publications"}. Vos données n’ont pas été supprimées.</p>
-                    <Button variant="outline" onClick={() => { void (mediaTab === "historique" ? refetchHistory() : mediaTab === "bibliotheque" ? refetchLiked() : refetchVideos()); }}>Réessayer</Button>
-                  </div>
-                ) : <>
-                {/* A. PUBLICATIONS (VIDÉOS STANDARDS) */}
-                {mediaTab === "publications" && (
-                  <div>
-                    {loadingVideos ? (
-                      <p className="py-10 text-center text-xs text-muted-foreground">
-                        Chargement de vos publications…
-                      </p>
-                    ) : publications.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-background/30 px-6 py-10 text-center">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                          <VideoIcon className="h-6 w-6" />
-                        </div>
-                        <h4 className="mt-3 text-sm font-semibold text-foreground">
-                          Aucune vidéo longue pour le moment
-                        </h4>
-                        <p className="mt-1 max-w-sm text-xs text-muted-foreground leading-relaxed">
-                          Partagez vos enseignements, messages et vidéos avec toute la communauté Living Fellowship.
-                        </p>
-                        {member?.status === "Vérifié" ? (
-                          <p className="mt-3 text-xs font-medium text-primary">
-                            Utilisez le bouton « Publier » du menu en bas pour ajouter votre première vidéo !
-                          </p>
-                        ) : (
-                          <p className="mt-3 text-xs text-amber-500 font-medium">
-                            La publication est réservée aux membres avec le badge vérifié.
-                          </p>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        {publications.map((vid) => (
-                          <div
-                            key={vid.id}
-                            className="group overflow-hidden rounded-2xl border border-border/80 bg-card hover:border-primary/50 transition-all shadow-sm"
-                          >
-                            <div className="relative aspect-video w-full bg-black/80">
-                              <video
-                                src={vid.video_url}
-                                preload="metadata"
-                                className="h-full w-full object-cover"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => setSelectedVideo(vid)}
-                                aria-label="Lire la vidéo"
-                                className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/10 transition-colors"
-                              >
-                                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/90 text-primary-foreground shadow-lg group-hover:scale-110 transition-transform">
-                                  <Play className="h-5 w-5 ml-0.5 fill-current" />
-                                </div>
-                              </button>
-                              {vid.duration_seconds && (
-                                <span className="absolute bottom-2 right-2 rounded-md bg-black/80 px-1.5 py-0.5 text-[0.65rem] font-medium text-white">
-                                  {formatDuration(vid.duration_seconds)}
-                                </span>
-                              )}
-                            </div>
-                            <div className="p-3">
-                              <h5 className="font-semibold text-sm line-clamp-1 text-foreground">
-                                {vid.title || "Vidéo sans titre"}
-                              </h5>
-                              <p className="text-[0.7rem] text-muted-foreground mt-0.5">
-                                {formatDate(vid.created_at)}
-                              </p>
-                              {/* Métriques vidéo */}
-                              <div className="mt-2.5 flex items-center justify-between border-t border-border/40 pt-2 text-xs text-muted-foreground">
-                                <span className="inline-flex items-center gap-1 text-[0.75rem]">
-                                  <Eye className="h-3.5 w-3.5 text-sky-500" />
-                                  <span>{vid.views_count || 0}</span>
-                                </span>
-                                <span className="inline-flex items-center gap-1 text-[0.75rem]">
-                                  <Heart className="h-3.5 w-3.5 text-rose-500 fill-rose-500/20" />
-                                  <span>{vid.likes_count || 0}</span>
-                                </span>
-                                <span className="inline-flex items-center gap-1 text-[0.75rem]">
-                                  <MessageCircle className="h-3.5 w-3.5 text-emerald-500" />
-                                  <span>{vid.comments_count || 0}</span>
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+              <div className="mt-4">
+                {/* A. BIBLIOTHÈQUE : Vidéos | Réels | Gazzeta, gestion des contenus */}
+                {mediaTab === "bibliotheque" && user && (
+                  <CreatorLibrary
+                    userId={user.id}
+                    canPublish={member?.status === "Vérifié"}
+                    onPlay={(v) => setSelectedVideo(v)}
+                  />
                 )}
 
-                {/* B. RÉELS VERTICAUX */}
-                {mediaTab === "reels" && (
-                  <div>
-                    {loadingVideos ? (
-                      <p className="py-10 text-center text-xs text-muted-foreground">
-                        Chargement de vos réels…
-                      </p>
-                    ) : reels.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-background/30 px-6 py-10 text-center">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                          <Film className="h-6 w-6" />
-                        </div>
-                        <h4 className="mt-3 text-sm font-semibold text-foreground">
-                          Aucun Réel vertical pour le moment
-                        </h4>
-                        <p className="mt-1 max-w-sm text-xs text-muted-foreground leading-relaxed">
-                          Partagez vos courts extraits, témoignages et moments forts au format Réel plein écran.
-                        </p>
-                        {member?.status === "Vérifié" ? (
-                          <p className="mt-3 text-xs font-medium text-primary">
-                            Utilisez le bouton « Publier » en bas et sélectionnez « Réel » !
-                          </p>
-                        ) : (
-                          <p className="mt-3 text-xs text-amber-500 font-medium">
-                            La publication est réservée aux membres avec le badge vérifié.
-                          </p>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                        {reels.map((reel) => (
-                          <div
-                            key={reel.id}
-                            className="group relative aspect-[9/16] overflow-hidden rounded-2xl border border-border/80 bg-black shadow-sm"
-                          >
-                            <video
-                              src={reel.video_url}
-                              preload="metadata"
-                              className="h-full w-full object-cover"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setSelectedVideo(reel)}
-                              aria-label="Regarder le réel"
-                              className="absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-black/80 via-transparent to-black/20 p-2.5 text-left"
-                            >
-                              <span className="self-end rounded-full bg-black/60 px-2 py-0.5 text-[0.65rem] font-bold text-white">
-                                Réel
-                              </span>
-                              <div>
-                                <p className="text-xs font-semibold text-white line-clamp-2 drop-shadow-md">
-                                  {reel.title || "Réel Living Fellowship"}
-                                </p>
-                                <div className="mt-1.5 flex items-center gap-3 text-[0.7rem] font-bold text-white/90">
-                                  <span className="flex items-center gap-1">
-                                    <Eye className="h-3 w-3 text-sky-400" />
-                                    <span>{reel.views_count || 0}</span>
-                                  </span>
-                                  <span className="flex items-center gap-1">
-                                    <Heart className="h-3 w-3 text-rose-400 fill-rose-400" />
-                                    <span>{reel.likes_count || 0}</span>
-                                  </span>
-                                </div>
-                              </div>
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* C. BIBLIOTHÈQUE (VIDÉOS AIMÉES & FAVORIS) */}
-                {mediaTab === "bibliotheque" && (
-                  <div>
-                    <div className="mb-3 flex items-center justify-between">
-                      <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                        <FolderHeart className="h-4 w-4 text-rose-500" />
-                        <span>Vidéos que vous avez aimées</span>
-                      </h4>
-                      <span className="text-xs text-muted-foreground">
-                        {likedVideos.length} contenu(s)
-                      </span>
+                {/* B. J'AIME */}
+                {mediaTab === "jaime" && (
+                  likedError ? (
+                    <div role="alert" className="space-y-3 py-6 text-sm">
+                      <p className="text-destructive">Impossible de charger vos vidéos aimées.</p>
+                      <Button variant="outline" size="sm" onClick={() => void refetchLiked()}>Réessayer</Button>
                     </div>
-
-                    {loadingLiked ? (
-                      <p className="py-10 text-center text-xs text-muted-foreground">
-                        Chargement de votre bibliothèque…
-                      </p>
-                    ) : likedVideos.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-background/30 px-6 py-10 text-center">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-500">
-                          <Heart className="h-6 w-6" />
-                        </div>
-                        <h4 className="mt-3 text-sm font-semibold text-foreground">
-                          Aucune vidéo aimée pour le moment
-                        </h4>
-                        <p className="mt-1 max-w-sm text-xs text-muted-foreground leading-relaxed">
-                          Lorsque vous aimez une vidéo ou un réel sur l'Accueil, il apparaîtra ici dans votre bibliothèque privée.
-                        </p>
-                        <Button asChild variant="outline" size="sm" className="mt-4 rounded-xl">
-                          <Link to="/">Explorer les vidéos sur l'Accueil</Link>
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {likedVideos.map((vid) => (
-                          <div
-                            key={vid.id}
-                            className="flex gap-3 rounded-2xl border border-border/80 bg-card p-2.5 hover:border-primary/50 transition-all"
-                          >
-                            <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-xl bg-black">
-                              <video
-                                src={vid.video_url}
-                                preload="metadata"
-                                className="h-full w-full object-cover"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => setSelectedVideo(vid)}
-                                aria-label="Lire la vidéo"
-                                className="absolute inset-0 flex items-center justify-center bg-black/40 hover:bg-black/20"
-                              >
-                                <Play className="h-4 w-4 fill-white text-white" />
-                              </button>
-                            </div>
-                            <div className="min-w-0 flex-1 flex flex-col justify-between py-0.5">
-                              <div>
-                                <h5 className="font-semibold text-xs line-clamp-2 text-foreground">
-                                  {vid.title || "Vidéo sans titre"}
-                                </h5>
-                                <p className="text-[0.7rem] text-muted-foreground mt-0.5 line-clamp-1">
-                                  Par {vid.author_name}
-                                </p>
-                              </div>
-                              <div className="flex items-center gap-3 text-[0.7rem] text-muted-foreground">
-                                <span className="flex items-center gap-1">
-                                  <Eye className="h-3 w-3 text-sky-500" />
-                                  <span>{vid.views_count || 0}</span>
-                                </span>
-                                <span className="flex items-center gap-1">
-                                  <Heart className="h-3 w-3 text-rose-500 fill-rose-500" />
-                                  <span>{vid.likes_count || 0}</span>
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  ) : loadingLiked ? (
+                    <p className="py-10 text-center text-xs text-muted-foreground">Chargement…</p>
+                  ) : likedVideos.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-border/80 px-4 py-8 text-center">
+                      <p className="text-sm font-semibold text-foreground">Aucune vidéo aimée pour le moment</p>
+                      <Button asChild variant="outline" size="sm" className="mt-3 rounded-xl">
+                        <Link to="/">Explorer l'Accueil</Link>
+                      </Button>
+                    </div>
+                  ) : (
+                    <VideoThumbGrid videos={likedVideos} onPlay={(v) => setSelectedVideo(v)} />
+                  )
                 )}
 
-                {/* D. HISTORIQUE DE VISIONNAGE */}
+                {/* C. HISTORIQUE */}
                 {mediaTab === "historique" && (
-                  <div>
-                    <div className="mb-3 flex items-center justify-between">
-                      <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                        <Clock className="h-4 w-4 text-sky-500" />
-                        <span>Historique récent de visionnage</span>
-                      </h4>
-                      <span className="text-xs text-muted-foreground">
-                        {historyVideos.length} vidéo(s) vue(s)
-                      </span>
+                  historyError ? (
+                    <div role="alert" className="space-y-3 py-6 text-sm">
+                      <p className="text-destructive">Impossible de charger votre historique.</p>
+                      <Button variant="outline" size="sm" onClick={() => void refetchHistory()}>Réessayer</Button>
                     </div>
-
-                    {loadingHistory ? (
-                      <p className="py-10 text-center text-xs text-muted-foreground">
-                        Chargement de votre historique…
-                      </p>
-                    ) : historyVideos.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-background/30 px-6 py-10 text-center">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-500/10 text-sky-500">
-                          <History className="h-6 w-6" />
-                        </div>
-                        <h4 className="mt-3 text-sm font-semibold text-foreground">
-                          Aucun historique de visionnage
-                        </h4>
-                        <p className="mt-1 max-w-sm text-xs text-muted-foreground leading-relaxed">
-                          Les vidéos et les réels que vous regardez seront enregistrés ici automatiquement pour que vous puissiez les retrouver facilement.
-                        </p>
-                        <Button asChild variant="outline" size="sm" className="mt-4 rounded-xl">
-                          <Link to="/">Commencer à regarder</Link>
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="space-y-2.5">
-                        {historyVideos.map((vid) => (
-                          <div
-                            key={vid.id}
-                            className="flex items-center gap-3 rounded-2xl border border-border/80 bg-card p-2.5 hover:border-primary/50 transition-all"
-                          >
-                            <div className="relative aspect-video w-24 shrink-0 overflow-hidden rounded-xl bg-black">
-                              <video
-                                src={vid.video_url}
-                                preload="metadata"
-                                className="h-full w-full object-cover"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => setSelectedVideo(vid)}
-                                aria-label="Lire la vidéo"
-                                className="absolute inset-0 flex items-center justify-center bg-black/40 hover:bg-black/20"
-                              >
-                                <Play className="h-4 w-4 fill-white text-white" />
-                              </button>
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <h5 className="font-semibold text-xs line-clamp-1 text-foreground">
-                                {vid.title || "Vidéo sans titre"}
-                              </h5>
-                              <p className="text-[0.7rem] text-muted-foreground mt-0.5">
-                                Par {vid.author_name} ({vid.author_serial || "Membre"})
-                              </p>
-                              <div className="mt-1 flex items-center gap-3 text-[0.65rem] text-muted-foreground">
-                                <span className="flex items-center gap-1">
-                                  <Eye className="h-3 w-3 text-sky-500" />
-                                  <span>{vid.views_count || 0} vues</span>
-                                </span>
-                                <span className="flex items-center gap-1">
-                                  <Heart className="h-3 w-3 text-rose-500 fill-rose-500/20" />
-                                  <span>{vid.likes_count || 0} j'aime</span>
-                                </span>
-                              </div>
-                            </div>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setSelectedVideo(vid)}
-                              className="shrink-0 h-8 w-8 p-0 text-primary"
-                            >
-                              <Play className="h-4 w-4 fill-current" />
-                            </Button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  ) : loadingHistory ? (
+                    <p className="py-10 text-center text-xs text-muted-foreground">Chargement…</p>
+                  ) : historyVideos.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-border/80 px-4 py-8 text-center">
+                      <p className="text-sm font-semibold text-foreground">Aucun historique de visionnage</p>
+                      <Button asChild variant="outline" size="sm" className="mt-3 rounded-xl">
+                        <Link to="/">Commencer à regarder</Link>
+                      </Button>
+                    </div>
+                  ) : (
+                    <VideoThumbGrid videos={historyVideos} onPlay={(v) => setSelectedVideo(v)} />
+                  )
                 )}
-                </>}
               </div>
             </div>
           </div>
