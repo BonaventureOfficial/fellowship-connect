@@ -17,3 +17,4 @@
 - Retired frontend sections are removed with their route, query hooks and exclusive components; preserve stored data and audit history unless a separate database cleanup is requested, to avoid affecting migration backups.
 - The CEO UI (Espace CEO, Add Admin) is shown only to FOUNDER_CEO_ID in src/lib/roles.ts with the ceo role; admin tiles need admin role. Why: extra ceo rows exist in the external DB, UI must never expose CEO tools to others.
 - Keep article query utilities in the plain TypeScript module and editor JSX in ArticleEditor.tsx. Why: putting JSX in the query module breaks production compilation and its exported query functions.
+- Gazzeta interactions use verified-member RLS, immutable unique likes, same-article reply foreign keys and server-timed unique views via database RPCs; keep view identities private and derive counts from stored rows. Why: browser controls must not be the authority for access, timing or deduplication.

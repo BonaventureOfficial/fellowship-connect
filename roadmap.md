@@ -1,6 +1,7 @@
 # Migration progressive vers le Supabase personnel
 
 ## Gazzeta
+- [ ] Ajouter j’aime définitifs, commentaires avec réponses, reposts et vues uniques après 3 secondes, réservés aux membres vérifiés ; appliquer à la base personnelle et vérifier connecté.
 - [x] Ajouter l’onglet Gazzeta et la lecture des articles texte/photo.
 - [x] Activer Photo et Texte dans Publier avec titre, chapeau, corps mis en forme et aperçu.
 - [ ] Vérifier l’enregistrement sur la base personnelle et l’affichage après publication, sur téléphone et ordinateur.
