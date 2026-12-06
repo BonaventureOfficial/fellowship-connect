@@ -898,10 +898,10 @@ function VideoCard({
 
         <div className="flex items-center gap-2">
           <span
-            className="flex items-center gap-1 rounded-full border border-border bg-background/80 px-2.5 py-1 text-[0.68rem] font-semibold text-muted-foreground"
+            className="flex items-center gap-1 rounded-full border border-foreground/15 bg-transparent px-2.5 py-1 text-[0.68rem] font-semibold text-foreground/75"
             title="Nombre de vues qualifiées : membres vérifiés et 30 secondes de visionnage"
           >
-            <Eye className="h-3 w-3 text-primary" />
+            <Eye className="h-3 w-3" />
             <span>{localViewsCount}</span>
           </span>
 
@@ -909,7 +909,7 @@ function VideoCard({
           <button
             type="button"
             onClick={handleDetachPlayer}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background/80 text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-foreground/15 bg-transparent text-foreground/75 transition-colors hover:border-foreground/40 hover:text-foreground"
             title="Détacher la vidéo (mini-lecteur flottant)"
             aria-label="Détacher la vidéo"
           >
@@ -919,7 +919,7 @@ function VideoCard({
           <button
             type="button"
             onClick={onOpenShare}
-            className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background/80 text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-foreground/15 bg-transparent text-foreground/75 transition-colors hover:border-foreground/40 hover:text-foreground"
             title="Partager cette vidéo"
             aria-label="Partager cette vidéo"
           >
@@ -972,8 +972,8 @@ function VideoCard({
             onClick={onToggleLike}
             className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-all active:scale-95 ${
               isLikedByMe
-                ? "border border-purple-500/40 bg-purple-600/20 text-purple-400 shadow-sm shadow-purple-500/20"
-                : "border border-border bg-card text-muted-foreground hover:border-purple-500/40 hover:text-purple-400"
+                ? "border border-foreground/40 bg-foreground/10 text-foreground"
+                : "border border-foreground/15 bg-transparent text-foreground/75 hover:border-foreground/40 hover:text-foreground"
             }`}
             title={
               isLikedByMe
@@ -985,12 +985,12 @@ function VideoCard({
             <Heart
               className={`h-4 w-4 transition-transform ${
                 isLikedByMe
-                  ? "scale-110 fill-purple-500 text-purple-500"
+                  ? "scale-110 fill-current"
                   : ""
               }`}
             />
             <span>{isLikedByMe ? "Aimé" : "J'aime"}</span>
-            <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[0.65rem] font-bold text-primary">
+            <span className="rounded-full bg-foreground/10 px-1.5 py-0.5 text-[0.65rem] font-bold text-foreground/85">
               {video.likes_count || 0}
             </span>
           </button>
@@ -998,12 +998,12 @@ function VideoCard({
           <button
             type="button"
             onClick={onOpenComments}
-            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-all hover:border-primary/50 hover:text-foreground active:scale-95"
+            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-foreground/15 bg-transparent text-foreground/75 hover:border-foreground/40 hover:text-foreground px-3 py-1.5 text-xs font-semibold transition-all active:scale-95"
             title="Ouvrir les commentaires"
           >
-            <MessageCircle className="h-4 w-4 text-primary" />
+            <MessageCircle className="h-4 w-4" />
             <span>Commentaires</span>
-            <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[0.65rem] font-bold text-primary">
+            <span className="rounded-full bg-foreground/10 px-1.5 py-0.5 text-[0.65rem] font-bold text-foreground/85">
               {video.comments_count || 0}
             </span>
           </button>
@@ -1011,7 +1011,7 @@ function VideoCard({
           <button
             type="button"
             onClick={onOpenShare}
-            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-all hover:border-primary/50 hover:text-foreground active:scale-95"
+            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-foreground/15 bg-transparent text-foreground/75 hover:border-foreground/40 hover:text-foreground px-3 py-1.5 text-xs font-semibold transition-all active:scale-95"
             title="Partager"
           >
             <Share2 className="h-4 w-4" />
@@ -1311,10 +1311,26 @@ function HomeComponent() {
         }
       } else {
         setLikeActionMsg("J'aime enregistré 💜 !");
-        queryClient.invalidateQueries({
-          queryKey: ["my-video-likes", user.id],
+        // Mise à jour immédiate du compteur et de l'état « Aimé »
+        const bump = (v: VideoPost): VideoPost =>
+          v.id === video.id ? { ...v, likes_count: (v.likes_count || 0) + 1 } : v;
+        queryClient.setQueriesData<VideoPost[]>({ queryKey: ["videos"] }, (old) =>
+          Array.isArray(old) ? old.map(bump) : old
+        );
+        queryClient.setQueryData<VideoPost | null>(["shared-video", video.id], (old) =>
+          old ? bump(old) : old
+        );
+        queryClient.setQueryData<Set<string>>(["my-video-likes", user.id], (old) => {
+          const next = new Set(old ?? []);
+          next.add(video.id);
+          return next;
         });
-        queryClient.invalidateQueries({ queryKey: ["videos"] });
+        // Resynchronisation avec la base (le trigger SQL tient le vrai total)
+        setTimeout(() => {
+          queryClient.invalidateQueries({ queryKey: ["my-video-likes", user.id] });
+          queryClient.invalidateQueries({ queryKey: ["videos"] });
+          queryClient.invalidateQueries({ queryKey: ["shared-video"] });
+        }, 1500);
       }
 
       setTimeout(() => setLikeActionMsg(null), 2500);
