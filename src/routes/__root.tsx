@@ -32,6 +32,7 @@ import { mediaClient } from "@/lib/media-client";
 // Persistent home-video player (Architecture PiP Pro Ultra-Fluide & Tactile)
 // -----------------------------------------------------------------------------
 type PersistentHomeVideoDetail = {
+  getCurrentTime?: () => number;
   id: string;
   title: string;
   authorName: string;
@@ -72,6 +73,7 @@ function PersistentHomeVideoPlayer() {
   widthRef.current = playerWidth;
 
   const posRef = useRef<{ left: number; top: number } | null>(null);
+  const handoffPendingRef = useRef(false);
   posRef.current = position;
 
   // État gestuel haute performance (100% hors cycle de rendu React)
@@ -145,8 +147,9 @@ function PersistentHomeVideoPlayer() {
       const detail = customEvent.detail;
       if (!detail || !detail.id || !detail.videoUrl) return;
 
-      // Pause les autres vidéos actives
-      document.querySelectorAll<HTMLVideoElement>("video").forEach((otherVideo) => {
+      // Pause les autres vidéos actives (la carte source gère sa propre pause)
+      handoffPendingRef.current = Boolean(detail.getCurrentTime);
+      if (!handoffPendingRef.current) document.querySelectorAll<HTMLVideoElement>("video").forEach((otherVideo) => {
         if (otherVideo.dataset["lfPersistentHomeVideo"] !== "true" && !otherVideo.paused) {
           otherVideo.pause();
         }
@@ -187,7 +190,8 @@ function PersistentHomeVideoPlayer() {
     if (!video || !playerVideo) return;
 
     const handleLoadedMetadata = () => {
-      const requestedTime = Math.max(0, video.currentTime || 0);
+      const live = video.getCurrentTime?.();
+      const requestedTime = Math.max(0, typeof live === "number" ? live + 0.1 : video.currentTime || 0);
       const duration = playerVideo.duration;
       if (Number.isFinite(duration) && duration > 0) {
         playerVideo.currentTime = Math.min(requestedTime, Math.max(0, duration - 0.1));
@@ -195,8 +199,16 @@ function PersistentHomeVideoPlayer() {
         playerVideo.currentTime = requestedTime;
       }
       lastTimeRef.current = playerVideo.currentTime;
-      void playerVideo.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+      void playerVideo.play().then(() => setIsPlaying(true)).catch(() => {
+        setIsPlaying(false);
+        window.dispatchEvent(new CustomEvent("lf:persistent-video-ready", { detail: { id: video.id } }));
+      });
     };
+    const handlePlaying = () => {
+      handoffPendingRef.current = false;
+      window.dispatchEvent(new CustomEvent("lf:persistent-video-ready", { detail: { id: video.id } }));
+    };
+    playerVideo.addEventListener("playing", handlePlaying, { once: true });
 
     playerVideo.addEventListener("loadedmetadata", handleLoadedMetadata, { once: true });
     if (playerVideo.readyState >= 1) {
@@ -205,6 +217,7 @@ function PersistentHomeVideoPlayer() {
 
     return () => {
       playerVideo.removeEventListener("loadedmetadata", handleLoadedMetadata);
+      playerVideo.removeEventListener("playing", handlePlaying);
     };
   }, [video?.id, video?.videoUrl]);
 
@@ -365,7 +378,8 @@ function PersistentHomeVideoPlayer() {
 
         if (g.isResizing) {
           // REDIMENSIONNEMENT TACTILE DIRECT AU DOIGT VIA LA POIGNÉE
-          const targetW = Math.min(maxW, Math.max(minW, g.startWidth + dX));
+          const diag = Math.abs(dX) >= Math.abs(dY) * (16 / 9) ? dX : dY * (16 / 9);
+          const targetW = Math.min(maxW, Math.max(minW, g.startWidth + diag));
           g.currentScale = targetW / g.startWidth;
           g.hasMoved = true;
           cancelAnimationFrame(g.animFrameId);
@@ -436,7 +450,26 @@ function PersistentHomeVideoPlayer() {
           }
         }
       } else if (e.touches.length === 1 && g.isPinch) {
+        cancelAnimationFrame(g.animFrameId);
+        const finalW = Math.round(widthRef.current * g.currentScale);
+        const clamped = clampBounds(
+          g.originLeft + g.deltaX - (finalW - widthRef.current) / 2,
+          g.originTop + g.deltaY,
+          finalW,
+        );
+        player.style.transform = "";
+        widthRef.current = finalW;
+        posRef.current = clamped;
+        setPlayerWidth(finalW);
+        setPosition(clamped);
         g.isPinch = false;
+        g.originLeft = clamped.left;
+        g.originTop = clamped.top;
+        g.startWidth = finalW;
+        g.currentScale = 1;
+        g.deltaX = 0;
+        g.deltaY = 0;
+        g.suppressTapUntil = Date.now() + 300;
         const touch = e.touches[0];
         if (!touch) return;
         g.startX = touch.clientX;
@@ -562,6 +595,7 @@ function PersistentHomeVideoPlayer() {
     const currentVideo = event.currentTarget;
     lastTimeRef.current = currentVideo.currentTime;
     setIsPlaying(true);
+    if (handoffPendingRef.current) return;
     document.querySelectorAll<HTMLVideoElement>("video").forEach((otherVideo) => {
       if (otherVideo !== currentVideo && !otherVideo.paused) {
         otherVideo.pause();
@@ -642,7 +676,7 @@ function PersistentHomeVideoPlayer() {
           src={video.videoUrl}
           playsInline
           loop
-          preload="metadata"
+          preload="auto"
           muted={video.muted}
           onTimeUpdate={handleTimeUpdate}
           onSeeking={handlePause}
@@ -667,12 +701,15 @@ function PersistentHomeVideoPlayer() {
         {/* Poignée tactile de redimensionnement direct au doigt (coin inférieur droit) */}
         <div
           data-resize-handle="true"
-          className="absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-br-lg bg-black/60 text-white/80 cursor-se-resize touch-none select-none z-10"
+          className="absolute bottom-0 right-0 flex h-11 w-11 items-end justify-end p-1 touch-none select-none z-10 cursor-se-resize"
+        >
+          <span className="flex h-6 w-6 items-center justify-center rounded-br-lg rounded-tl-lg bg-black/60 text-white/80 pointer-events-none"
           title="Glisser pour agrandir ou réduire"
         >
           <svg className="h-3 w-3 rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
             <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
           </svg>
+          </span>
         </div>
       </div>
     </div>

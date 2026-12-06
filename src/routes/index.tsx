@@ -675,10 +675,10 @@ function VideoCard({
     viewRegisteredRef.current = false;
   }, [video.id]);
 
-  // Action manuelle : détacher volontairement la vidéo vers le mini-lecteur flottant
-  const handleDetachPlayer = () => {
-    const videoEl = videoRef.current;
-    if (!videoEl) return;
+  // Passage sans coupure vers le mini-lecteur : la carte continue (en sourdine)
+  // jusqu'à ce que le lecteur flottant joue réellement, puis se met en pause.
+  const handOffToFloating = (videoEl: HTMLVideoElement, keepAlive: boolean) => {
+    const wasMuted = videoEl.muted;
     window.dispatchEvent(
       new CustomEvent("lf:persistent-video-start", {
         detail: {
@@ -687,15 +687,40 @@ function VideoCard({
           authorName: video.author_name,
           videoUrl: video.video_url,
           currentTime: videoEl.currentTime,
-          muted: videoEl.muted,
+          getCurrentTime: keepAlive ? () => videoEl.currentTime : undefined,
+          muted: wasMuted,
           isVerifiedMember,
           accumulatedWatchTime: accumulatedWatchTimeRef.current,
           viewRegistered: viewRegisteredRef.current,
         },
       })
     );
-    videoEl.pause();
+    if (!keepAlive) return;
+    videoEl.muted = true;
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      window.removeEventListener("lf:persistent-video-ready", onReady);
+      videoEl.pause();
+      videoEl.muted = wasMuted;
+    };
+    const onReady = (ev: Event) => {
+      if ((ev as CustomEvent<{ id: string }>).detail?.id === video.id) finish();
+    };
+    window.addEventListener("lf:persistent-video-ready", onReady);
+    window.setTimeout(finish, 2500);
   };
+
+  // Action manuelle : détacher volontairement la vidéo vers le mini-lecteur flottant
+  const handleDetachPlayer = () => {
+    const videoEl = videoRef.current;
+    if (!videoEl) return;
+    handOffToFloating(videoEl, !videoEl.paused);
+    if (videoEl.paused) videoEl.pause();
+  };
+  const handOffRef = useRef(handOffToFloating);
+  handOffRef.current = handOffToFloating;
 
   // Handoff automatique vers le lecteur flottant quand la carte sort de l'écran
   useEffect(() => {
@@ -705,45 +730,24 @@ function VideoCard({
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry) return;
-        const isFloatingActiveForThis =
-          typeof window !== "undefined" &&
-          (window as unknown as Record<string, unknown>)["__lfActiveFloatingVideoId"] === video.id;
+        const w = window as unknown as Record<string, unknown>;
+        const isFloatingActiveForThis = w["__lfActiveFloatingVideoId"] === video.id;
 
         if (!entry.isIntersecting) {
-          // La carte sort de l'écran : si la vidéo jouait, le mini-lecteur prend le relais
-          if (!videoEl.paused) {
-            window.dispatchEvent(
-              new CustomEvent("lf:persistent-video-start", {
-                detail: {
-                  id: video.id,
-                  title: video.title,
-                  authorName: video.author_name,
-                  videoUrl: video.video_url,
-                  currentTime: videoEl.currentTime,
-                  muted: videoEl.muted,
-                  isVerifiedMember,
-                  accumulatedWatchTime: accumulatedWatchTimeRef.current,
-                  viewRegistered: viewRegisteredRef.current,
-                },
-              })
-            );
-            videoEl.pause();
+          if (!videoEl.paused && !isFloatingActiveForThis) {
+            handOffRef.current(videoEl, true);
           }
-        } else {
-          // La carte revient à l'écran : reprise fluide et fermeture du flottant
-          if (isFloatingActiveForThis) {
-            const floatTime = (window as unknown as Record<string, unknown>)["__lfActiveFloatingVideoCurrentTime"];
-            if (typeof floatTime === "number" && floatTime >= 0) {
-              videoEl.currentTime = floatTime;
-            }
-            window.dispatchEvent(new CustomEvent("lf:persistent-video-close"));
-            void videoEl.play().catch(() => {});
+        } else if (isFloatingActiveForThis) {
+          // Retour sur la carte : on ferme le flottant seulement quand la carte joue
+          const floatTime = w["__lfActiveFloatingVideoCurrentTime"];
+          if (typeof floatTime === "number" && floatTime >= 0) {
+            videoEl.currentTime = floatTime + 0.1;
           }
+          const close = () => window.dispatchEvent(new CustomEvent("lf:persistent-video-close"));
+          void videoEl.play().then(close).catch(close);
         }
       },
-      {
-        threshold: 0.2,
-      }
+      { threshold: 0.2 }
     );
 
     observer.observe(videoEl);
@@ -751,30 +755,10 @@ function VideoCard({
     return () => {
       observer.disconnect();
       if (!videoEl.paused) {
-        window.dispatchEvent(
-          new CustomEvent("lf:persistent-video-start", {
-            detail: {
-              id: video.id,
-              title: video.title,
-              authorName: video.author_name,
-              videoUrl: video.video_url,
-              currentTime: videoEl.currentTime,
-              muted: videoEl.muted,
-              isVerifiedMember,
-              accumulatedWatchTime: accumulatedWatchTimeRef.current,
-              viewRegistered: viewRegisteredRef.current,
-            },
-          })
-        );
+        handOffRef.current(videoEl, false);
       }
     };
-  }, [
-    video.id,
-    video.title,
-    video.author_name,
-    video.video_url,
-    isVerifiedMember,
-  ]);
+  }, [video.id]);
 
   const handleTimeUpdate = (
     e: React.SyntheticEvent<HTMLVideoElement>
