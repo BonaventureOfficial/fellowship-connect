@@ -868,7 +868,7 @@ function VideoCard({
 
             <div className="mt-0.5 flex items-center gap-1.5">
               {video.author_serial && (
-                <span className="rounded-full bg-primary/15 px-1.5 py-0.5 font-mono text-[0.62rem] font-bold text-primary">
+                <span className="rounded-full bg-[#5ce1e6] px-1.5 py-0.5 font-mono text-[0.62rem] font-bold text-[#06292b]">
                   {video.author_serial}
                 </span>
               )}
@@ -1530,7 +1530,7 @@ function HomeComponent() {
                   type="button"
                   onClick={() => refetchVideos()}
                   disabled={isRefetchingVideos}
-                  className="flex items-center gap-1 text-[0.7rem] font-semibold text-primary transition-opacity hover:opacity-80 disabled:opacity-50"
+                  className="flex items-center gap-1 text-[0.7rem] font-semibold text-[#0e8f95] dark:text-[#5ce1e6] transition-opacity hover:opacity-80 disabled:opacity-50"
                 >
                   <RotateCcw
                     className={`h-3 w-3 ${isRefetchingVideos ? "animate-spin" : ""}`}
