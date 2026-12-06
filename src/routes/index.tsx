@@ -847,9 +847,9 @@ function VideoCard({
     <article
       id={`lf-video-${video.id}`}
       data-lf-home-video-card={video.id}
-      className="overflow-hidden rounded-3xl border border-border bg-card shadow-lg transition-all hover:border-primary/40"
+      className="overflow-hidden rounded-3xl border border-border bg-card shadow-lg transition-all hover:border-primary/40 dark:border-[3px] dark:border-white dark:bg-background dark:hover:border-white"
     >
-      <div className="flex items-center justify-between border-b border-border/50 bg-muted/20 px-4 py-3">
+      <div className="flex items-center justify-between border-b border-border/50 bg-muted/20 px-4 py-3 dark:border-white/15 dark:bg-transparent">
         <div 
           onClick={() => onAuthorClick?.({ user_id: video.user_id, author_name: video.author_name, author_avatar: video.author_avatar, author_serial: video.author_serial })}
           className="flex items-center gap-2.5 cursor-pointer group transition-transform active:scale-95"
@@ -1375,9 +1375,6 @@ function HomeComponent() {
               <path d="m20 20-3.5-3.5" strokeLinecap="round" />
             </svg>
             <span>{viewMode === "community" ? "Communauté" : "Recherche"}</span>
-            <span className="rounded-full bg-secondary px-1.5 py-0.2 text-[0.65rem] font-bold text-muted-foreground">
-              {members.length}
-            </span>
           </button>
 
           <div className="flex items-center gap-2">
@@ -1451,9 +1448,9 @@ function HomeComponent() {
 
               <div className="mt-2 flex items-center justify-between text-[0.7rem] text-muted-foreground">
                 <span>
-                  {filteredMembers.length} membre
-                  {filteredMembers.length > 1 ? "s" : ""} trouvé
-                  {filteredMembers.length > 1 ? "s" : ""}
+                  {searchQuery.trim()
+                    ? `${filteredMembers.length} résultat${filteredMembers.length > 1 ? "s" : ""}`
+                    : ""}
                 </span>
                 <button
                   type="button"
@@ -1517,12 +1514,16 @@ function HomeComponent() {
         ) : (
           <section className="space-y-6">
             <div className="flex items-center justify-between px-1">
-              <div className="flex items-center gap-1.5">
-                <span className="flex h-2 w-2 rounded-full bg-primary animate-pulse" />
-                <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  {sharedVideoId ? "Contenu partagé" : "Flux Vidéos Living Fellowship"}
-                </h2>
-              </div>
+              {sharedVideoId ? (
+                <div className="flex items-center gap-1.5">
+                  <span className="flex h-2 w-2 rounded-full bg-primary animate-pulse" />
+                  <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    Contenu partagé
+                  </h2>
+                </div>
+              ) : (
+                <span />
+              )}
 
               {!sharedVideoId && (
                 <button
