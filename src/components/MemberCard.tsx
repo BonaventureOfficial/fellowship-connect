@@ -73,8 +73,10 @@ export function MemberCard({
           </div>
         </div>
 
-        <p className="mt-1 font-mono text-[0.72rem] tracking-wide text-muted-foreground">
-          {member.serial ?? "LF-…"}
+        <p className="mt-1">
+          <span className="inline-block rounded-full bg-[#5ce1e6] px-2 py-0.5 font-mono text-[0.68rem] font-bold tracking-wide text-[#06292b]">
+            {member.serial ?? "LF-…"}
+          </span>
         </p>
 
         {/* Compteurs dynamiques Followers / Abonnements */}
