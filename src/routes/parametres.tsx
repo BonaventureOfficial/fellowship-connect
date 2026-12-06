@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import type { Member } from "@/lib/members";
 import { useMutation } from "@tanstack/react-query";
 import { useMyRoles } from "@/lib/roles";
+import { useAvatarUrl } from "@/lib/useAvatarUrl";
 import { addAdmin, listAdmins, removeAdmin } from "@/lib/ceo.functions";
 import { BadgeCheck, KeyRound, Mail, ScrollText, ShieldCheck, Trash2, UserCog, Users, X, type LucideIcon } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -765,6 +766,21 @@ function ReviewRequests({ myId }: { myId: string }) {
     }, new Map<string, NonNullable<typeof reqs.data>[number]>()).values(),
   );
 
+  // Photos de profil des demandeurs (secours si le portrait n'est pas disponible)
+  const pendingUserIds = uniqueRequests.map((r) => r.user_id).filter(Boolean);
+  const requesterAvatars = useQuery({
+    queryKey: ["verification-requesters-avatars", pendingUserIds.join(",")],
+    enabled: pendingUserIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("members")
+        .select("user_id,avatar_url")
+        .in("user_id", pendingUserIds);
+      if (error) return new Map<string, string | null>();
+      return new Map((data ?? []).map((m) => [m.user_id, m.avatar_url as string | null]));
+    },
+  });
+
   if (reqs.isLoading) return <p className="text-xs text-muted-foreground">Chargement…</p>;
   if (!uniqueRequests.length) return <p className="text-xs text-muted-foreground">Aucune demande en attente.</p>;
   return (
@@ -778,7 +794,11 @@ function ReviewRequests({ myId }: { myId: string }) {
         const own = r.user_id === myId;
         return (
           <div key={r.id} className="rounded-xl border border-border p-3 text-sm">
-            <PortraitThumb path={(r as { portrait_path?: string | null }).portrait_path ?? null} />
+            <PortraitThumb
+              path={(r as { portrait_path?: string | null }).portrait_path ?? null}
+              avatarUrl={requesterAvatars.data?.get(r.user_id) ?? null}
+              initials={`${r.first_name?.[0] ?? ""}${r.last_name?.[0] ?? ""}`.toUpperCase() || "LF"}
+            />
             <p className="font-semibold text-foreground">{r.first_name} {r.last_name}</p>
             <p className="font-mono text-xs text-muted-foreground">{r.serial}</p>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -1320,23 +1340,88 @@ function AuditLog() {
   );
 }
 
-function PortraitThumb({ path }: { path: string | null }) {
-  const [url, setUrl] = useState<string | null>(null);
+function PortraitThumb({
+  path,
+  avatarUrl = null,
+  initials = "LF",
+}: {
+  path: string | null;
+  avatarUrl?: string | null;
+  initials?: string;
+}) {
+  // 1) Portrait de la demande (bucket « portraits »)
+  const [portraitUrl, setPortraitUrl] = useState<string | null>(null);
+  const [portraitDone, setPortraitDone] = useState(false);
+  const [portraitBroken, setPortraitBroken] = useState(false);
+  // 2) Secours : photo de profil du membre
+  const profileUrl = useAvatarUrl(avatarUrl);
+  const [profileBroken, setProfileBroken] = useState(false);
+
   useEffect(() => {
-    if (!path) return;
+    setPortraitUrl(null);
+    setPortraitBroken(false);
+    if (!path) {
+      setPortraitDone(true);
+      return;
+    }
+    setPortraitDone(false);
     let alive = true;
-    void supabase.storage.from("portraits").createSignedUrl(path, 3600).then(({ data }) => {
-      if (alive) setUrl(data?.signedUrl ?? null);
-    });
+    // Chemin complet déjà stocké (URL) : on l'utilise tel quel
+    if (/^https?:\/\//.test(path)) {
+      setPortraitUrl(path);
+      setPortraitDone(true);
+      return;
+    }
+    const clean = path.replace(/^\/+/, "").replace(/^portraits\//, "");
+    void supabase.storage
+      .from("portraits")
+      .createSignedUrl(clean, 3600)
+      .then(({ data }) => {
+        if (!alive) return;
+        setPortraitUrl(data?.signedUrl ?? null);
+        setPortraitDone(true);
+      })
+      .catch(() => {
+        if (alive) setPortraitDone(true);
+      });
     return () => {
       alive = false;
     };
   }, [path]);
-  if (!path) return <p className="mb-2 text-xs text-muted-foreground">Pas de photo portrait.</p>;
-  if (!url) return <div className="mb-2 h-28 w-24 animate-pulse rounded-lg bg-muted" />;
+
+  useEffect(() => setProfileBroken(false), [profileUrl]);
+
+  if (!portraitDone) return <div className="mb-2 h-28 w-24 animate-pulse rounded-lg bg-muted" />;
+
+  if (portraitUrl && !portraitBroken) {
+    return (
+      <a href={portraitUrl} target="_blank" rel="noreferrer">
+        <img
+          src={portraitUrl}
+          alt="Photo portrait"
+          onError={() => setPortraitBroken(true)}
+          className="mb-2 h-28 w-24 rounded-lg object-cover"
+        />
+      </a>
+    );
+  }
+
+  if (profileUrl && !profileBroken) {
+    return (
+      <a href={profileUrl} target="_blank" rel="noreferrer" title="Photo de profil">
+        <img
+          src={profileUrl}
+          alt="Photo de profil"
+          onError={() => setProfileBroken(true)}
+          className="mb-2 h-20 w-20 rounded-full border border-border object-cover"
+        />
+      </a>
+    );
+  }
+
   return (
-    <a href={url} target="_blank" rel="noreferrer">
-      <img src={url} alt="Photo portrait" className="mb-2 h-28 w-24 rounded-lg object-cover" />
-    </a>
+    <div className="mb-2 flex h-20 w-20 items-center justify-center rounded-full border border-border bg-[#5ce1e6]/20 text-lg font-bold text-[#0e8f95] dark:text-[#5ce1e6]">
+      {initials}
+    </div>
   );
 }
