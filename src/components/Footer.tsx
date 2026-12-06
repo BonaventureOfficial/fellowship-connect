@@ -1657,13 +1657,13 @@ export function Footer() {
           <li className="flex-1">
             <Link
               to="/"
-              className="group flex flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="group flex flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground active:text-[#0e8f95] dark:active:text-[#5ce1e6]"
             >
               <span
                 className={`relative flex h-8 w-11 items-center justify-center rounded-xl transition-all ${
                   isHomeActive
-                    ? "bg-primary/15 text-primary font-semibold"
-                    : "text-muted-foreground group-hover:text-foreground"
+                    ? "bg-[#5ce1e6]/20 dark:bg-[#5ce1e6]/15 text-[#0e8f95] dark:text-[#5ce1e6] font-semibold"
+                    : "text-muted-foreground group-hover:text-foreground group-active:text-[#0e8f95] dark:group-active:text-[#5ce1e6]"
                 }`}
               >
                 <svg
@@ -1684,7 +1684,7 @@ export function Footer() {
 
               <span
                 className={
-                  isHomeActive ? "text-primary font-semibold" : ""
+                  isHomeActive ? "text-[#0e8f95] dark:text-[#5ce1e6] font-semibold" : ""
                 }
               >
                 Accueil
@@ -1696,18 +1696,18 @@ export function Footer() {
           <li className="flex-1">
             <Link
               to="/gazzeta"
-              className="group flex flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="group flex flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground active:text-[#0e8f95] dark:active:text-[#5ce1e6]"
             >
               <span
                 className={`relative flex h-8 w-11 items-center justify-center rounded-xl transition-all ${
                   isGazzetaActive
-                    ? "bg-primary/15 text-primary font-semibold"
-                    : "text-muted-foreground group-hover:text-foreground"
+                    ? "bg-[#5ce1e6]/20 dark:bg-[#5ce1e6]/15 text-[#0e8f95] dark:text-[#5ce1e6] font-semibold"
+                    : "text-muted-foreground group-hover:text-foreground group-active:text-[#0e8f95] dark:group-active:text-[#5ce1e6]"
                 }`}
               >
                 <Newspaper
                   className={`h-5 w-5 ${
-                    isGazzetaActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                    isGazzetaActive ? "text-[#0e8f95] dark:text-[#5ce1e6]" : "text-muted-foreground group-hover:text-foreground group-active:text-[#0e8f95] dark:group-active:text-[#5ce1e6]"
                   }`}
                   strokeWidth={1.8}
                 />
@@ -1715,7 +1715,7 @@ export function Footer() {
 
               <span
                 className={
-                  isGazzetaActive ? "text-primary font-semibold" : ""
+                  isGazzetaActive ? "text-[#0e8f95] dark:text-[#5ce1e6] font-semibold" : ""
                 }
               >
                 Gazzeta
@@ -1728,9 +1728,9 @@ export function Footer() {
             <button
               type="button"
               onClick={() => setShowReelsModal(true)}
-              className="group flex w-full flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="group flex w-full flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground active:text-[#0e8f95] dark:active:text-[#5ce1e6]"
             >
-              <span className="relative flex h-8 w-11 items-center justify-center rounded-xl text-muted-foreground transition-all group-hover:text-foreground">
+              <span className="relative flex h-8 w-11 items-center justify-center rounded-xl text-muted-foreground transition-all group-hover:text-foreground group-active:text-[#0e8f95] dark:group-active:text-[#5ce1e6]">
                 <svg
                   viewBox="0 0 24 24"
                   className="h-5 w-5 fill-none"
@@ -1767,7 +1767,7 @@ export function Footer() {
                 setPublishDefaultType("video");
                 setShowPublishModal(true);
               }}
-              className="group flex w-full flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="group flex w-full flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground active:text-[#0e8f95] dark:active:text-[#5ce1e6]"
             >
               <span className="relative -mt-3 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-tr from-primary to-accent text-white shadow-lg shadow-primary/30 transition-transform active:scale-95 group-hover:scale-105">
                 <svg
@@ -1791,13 +1791,13 @@ export function Footer() {
           <li className="flex-1">
             <Link
               to="/profil"
-              className="group flex flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="group flex flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground active:text-[#0e8f95] dark:active:text-[#5ce1e6]"
             >
               <span
                 className={`relative flex h-8 w-8 items-center justify-center rounded-full transition-all overflow-hidden p-[1.5px] ${
                   isProfileActive
-                    ? "ring-2 ring-primary ring-offset-2 ring-offset-background scale-105 shadow-[0_0_12px_rgba(255,107,0,0.5)]"
-                    : "border border-border/80 group-hover:border-primary/60"
+                    ? "ring-2 ring-[#0e8f95] dark:ring-[#5ce1e6] ring-offset-2 ring-offset-background scale-105 shadow-[0_0_12px_rgba(92,225,230,0.6)]"
+                    : "border border-border/80 group-hover:border-[#0e8f95]/60"
                 }`}
               >
                 {myMember?.avatar_url ? (
@@ -1807,7 +1807,7 @@ export function Footer() {
                     className="h-full w-full rounded-full object-cover"
                   />
                 ) : myMember ? (
-                  <span className={`text-[0.65rem] font-bold ${isProfileActive ? "text-primary" : "text-muted-foreground"}`}>
+                  <span className={`text-[0.65rem] font-bold ${isProfileActive ? "text-[#0e8f95] dark:text-[#5ce1e6]" : "text-muted-foreground"}`}>
                     {((myMember.first_name?.[0] ?? "") + (myMember.last_name?.[0] ?? "")).toUpperCase() || "LF"}
                   </span>
                 ) : (
@@ -1827,7 +1827,7 @@ export function Footer() {
 
               <span
                 className={
-                  isProfileActive ? "text-primary font-semibold" : ""
+                  isProfileActive ? "text-[#0e8f95] dark:text-[#5ce1e6] font-semibold" : ""
                 }
               >
                 Profil
