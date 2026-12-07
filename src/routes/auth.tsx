@@ -221,7 +221,7 @@ function AuthComponent() {
         )}
 
         {err && <p className="text-xs text-destructive">{err}</p>}
-        {msg && <p className="text-xs text-accent">{msg}</p>}
+        {msg && <p className="text-xs text-foreground">{msg}</p>}
 
         <Button type="submit" className="w-full" disabled={busy}>
           {busy

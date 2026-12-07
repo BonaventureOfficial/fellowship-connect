@@ -125,7 +125,7 @@ function CeoComponent() {
         </div>
 
         {err && <p className="mt-3 text-xs text-destructive">{err}</p>}
-        {msg && <p className="mt-3 text-xs text-accent">{msg}</p>}
+        {msg && <p className="mt-3 text-xs text-foreground">{msg}</p>}
 
         <Button
           className="mt-3 w-full"

@@ -240,7 +240,7 @@ function Feedback({ err, msg }: { err: string | null; msg: string | null }) {
   return (
     <>
       {err && <p className="mt-3 text-xs text-destructive">{err}</p>}
-      {msg && <p className="mt-3 text-xs text-accent">{msg}</p>}
+      {msg && <p className="mt-3 text-xs text-foreground">{msg}</p>}
     </>
   );
 }
@@ -808,7 +808,7 @@ function ReviewRequests({ myId }: { myId: string }) {
             {own ? (
               <p className="mt-2 text-xs text-muted-foreground">C'est votre propre demande.</p>
             ) : voted !== undefined ? (
-              <p className="mt-2 text-xs text-accent">
+              <p className="mt-2 text-xs text-foreground">
                 Vous avez déjà {voted ? "validé" : "refusé"} cette demande.
               </p>
             ) : (
@@ -908,8 +908,8 @@ function MyFellowshipSection({
   if (!isVerified) {
     return (
       <div className="space-y-3">
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-amber-500">
+        <div className="rounded-xl border border-border bg-muted/50 p-4">
+          <p className="text-xs font-semibold uppercase tracking-wider text-foreground">
             Éligibilité au parrainage
           </p>
           <p className="mt-1 text-sm font-medium text-foreground">
@@ -970,12 +970,12 @@ function MyFellowshipSection({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
+      <div className="rounded-xl border border-border bg-muted/50 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+          <span className="text-xs font-semibold uppercase tracking-wider text-foreground">
             ✓ Parrain officiel Living Fellowship
           </span>
-          <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+          <span className="rounded-full bg-foreground/10 px-2 py-0.5 text-xs font-bold text-foreground">
             {serial}
           </span>
         </div>
@@ -1136,7 +1136,7 @@ function MyFellowshipReferrals({ serial }: { serial: string }) {
                 <span
                   className={`shrink-0 rounded-full px-2 py-0.5 text-[0.65rem] font-semibold ${
                     r.status === "Vérifié"
-                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                      ? "bg-foreground/10 text-foreground"
                       : "bg-muted text-muted-foreground"
                   }`}
                 >
@@ -1420,7 +1420,7 @@ function PortraitThumb({
   }
 
   return (
-    <div className="mb-2 flex h-20 w-20 items-center justify-center rounded-full border border-border bg-[#5ce1e6]/20 text-lg font-bold text-[#0e8f95] dark:text-[#5ce1e6]">
+    <div className="mb-2 flex h-20 w-20 items-center justify-center rounded-full border border-border bg-foreground/10 text-lg font-bold text-foreground">
       {initials}
     </div>
   );

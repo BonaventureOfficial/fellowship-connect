@@ -194,9 +194,9 @@ function ShareModal({
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-2.5 text-center transition-all hover:border-[#25D366] hover:bg-[#25D366]/10 active:scale-95"
+              className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-2.5 text-center transition-all hover:border-foreground hover:bg-foreground/10 active:scale-95"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#25D366]/20 text-[#25D366] font-bold text-sm">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-foreground/10 text-foreground font-bold text-sm">
                 WA
               </span>
               <span className="text-[0.65rem] font-semibold text-foreground">WhatsApp</span>
@@ -206,9 +206,9 @@ function ShareModal({
               href={telegramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-2.5 text-center transition-all hover:border-[#229ED9] hover:bg-[#229ED9]/10 active:scale-95"
+              className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-2.5 text-center transition-all hover:border-foreground hover:bg-foreground/10 active:scale-95"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#229ED9]/20 text-[#229ED9] font-bold text-sm">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-foreground/10 text-foreground font-bold text-sm">
                 TG
               </span>
               <span className="text-[0.65rem] font-semibold text-foreground">Telegram</span>
@@ -218,9 +218,9 @@ function ShareModal({
               href={facebookUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-2.5 text-center transition-all hover:border-[#1877F2] hover:bg-[#1877F2]/10 active:scale-95"
+              className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-2.5 text-center transition-all hover:border-foreground hover:bg-foreground/10 active:scale-95"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1877F2]/20 text-[#1877F2] font-bold text-sm">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-foreground/10 text-foreground font-bold text-sm">
                 FB
               </span>
               <span className="text-[0.65rem] font-semibold text-foreground">Facebook</span>
@@ -428,7 +428,7 @@ function CommentsModal({
                               {comment.author_name}
                             </span>
                             {isCommentByVideoCreator && (
-                              <span className="rounded-full bg-gradient-to-r from-primary to-accent px-1.5 py-0.2 text-[0.6rem] font-bold text-white shadow-xs">
+                              <span className="rounded-full bg-foreground px-1.5 py-0.2 text-[0.6rem] font-bold text-background shadow-xs">
                                 Créateur 👑
                               </span>
                             )}
@@ -487,7 +487,7 @@ function CommentsModal({
                                       {reply.author_name}
                                     </span>
                                     {isReplyByCreator && (
-                                      <span className="rounded-full bg-gradient-to-r from-primary to-accent px-1.5 py-0.2 text-[0.58rem] font-bold text-white">
+                                      <span className="rounded-full bg-foreground px-1.5 py-0.2 text-[0.58rem] font-bold text-background">
                                         Créateur 👑
                                       </span>
                                     )}
@@ -556,10 +556,10 @@ function CommentsModal({
           <Button
             type="submit"
             disabled={!commentText.trim() || submitting}
-            className="h-9 w-9 rounded-2xl bg-gradient-to-r from-primary to-accent p-0 text-white shrink-0 shadow-sm shadow-primary/20 hover:opacity-90 disabled:opacity-40"
+            className="h-9 w-9 rounded-2xl bg-foreground p-0 text-background shrink-0 shadow-sm shadow-black/20 hover:opacity-90 disabled:opacity-40"
           >
             {submitting ? (
-              <span className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              <span className="h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
             ) : (
               <Send className="h-4 w-4" />
             )}
@@ -769,14 +769,14 @@ function ReelCardItem({
           onClick={onToggleLike}
           className={`flex h-11 w-11 flex-col items-center justify-center rounded-full backdrop-blur-md transition-all active:scale-90 ${
             isLikedByMe
-              ? "bg-purple-600/80 text-white shadow-lg shadow-purple-600/40"
+              ? "bg-white text-black shadow-lg shadow-black/40"
               : "bg-black/60 text-white/90 hover:bg-black/80"
           }`}
-          title={isLikedByMe ? "Vous avez aimé ce Réel 💜" : "Aimer ce Réel 💜"}
+          title={isLikedByMe ? "Vous avez aimé ce Réel 🤍" : "Aimer ce Réel 🤍"}
         >
           <Heart
             className={`h-5 w-5 ${
-              isLikedByMe ? "scale-110 fill-white text-white" : ""
+              isLikedByMe ? "scale-110 fill-black text-black" : ""
             }`}
           />
           <span className="mt-0.5 text-[0.62rem] font-bold leading-none">
@@ -824,7 +824,7 @@ function ReelCardItem({
           <span className="text-xs font-bold">{reel.author_name}</span>
 
           {reel.author_serial && (
-            <span className="rounded-full bg-primary/90 px-1.5 py-0.2 font-mono text-[0.62rem] font-bold text-white">
+            <span className="rounded-full bg-white/90 px-1.5 py-0.2 font-mono text-[0.62rem] font-bold text-black">
               {reel.author_serial}
             </span>
           )}
@@ -1227,7 +1227,7 @@ function PublishModal({ open, defaultType = "video", onClose }: PublishModalProp
                     </div>
 
                     {isLargeFile && (
-                      <p className="text-[0.68rem] text-accent mt-0.5">
+                      <p className="text-[0.68rem] text-foreground mt-0.5">
                         💡 Conseil : Fichier lourd (&gt; 50 Mo). Pour un envoi express, filmez en 720p ou 1080p standard.
                       </p>
                     )}
@@ -1237,7 +1237,7 @@ function PublishModal({ open, defaultType = "video", onClose }: PublishModalProp
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted/20 p-8 text-center">
-              <Sparkles className="h-8 w-8 text-accent" />
+              <Sparkles className="h-8 w-8 text-foreground" />
               <p className="mt-2 text-sm font-semibold text-foreground">Bientôt disponible !</p>
             </div>
           )}
@@ -1282,7 +1282,7 @@ function PublishModal({ open, defaultType = "video", onClose }: PublishModalProp
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-primary/20">
                 <div
-                  className="h-full bg-gradient-to-r from-primary to-accent transition-all duration-300"
+                  className="h-full bg-foreground transition-all duration-300"
                   style={{ width: `${uploadProgress}%` }}
                 />
               </div>
@@ -1324,11 +1324,11 @@ function PublishModal({ open, defaultType = "video", onClose }: PublishModalProp
               !title.trim() ||
               (duration !== null && duration > 3600)
             }
-            className="flex-1 rounded-xl bg-gradient-to-r from-primary to-accent font-semibold text-white shadow-md shadow-primary/20 hover:opacity-90 disabled:opacity-50"
+            className="flex-1 rounded-xl bg-foreground font-semibold text-background shadow-md shadow-black/20 hover:opacity-90 disabled:opacity-50"
           >
             {uploading ? (
               <span className="flex items-center gap-2">
-                <span className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                <span className="h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
                 <span>Envoi en cours…</span>
               </span>
             ) : (
@@ -1490,7 +1490,7 @@ const displayedReels = sharedReelId
       >
         <div className="relative flex h-[92vh] w-full max-w-sm flex-col rounded-3xl border border-border/80 bg-card overflow-hidden shadow-2xl">
           {likeActionMsg && (
-            <div className="absolute top-14 left-1/2 -translate-x-1/2 z-50 rounded-2xl bg-purple-950/95 border border-purple-500/50 px-3 py-1.5 text-xs font-bold text-purple-200 shadow-xl backdrop-blur-md animate-in fade-in">
+            <div className="absolute top-14 left-1/2 -translate-x-1/2 z-50 rounded-2xl bg-background/95 border border-border px-3 py-1.5 text-xs font-bold text-foreground shadow-xl backdrop-blur-md animate-in fade-in">
               {likeActionMsg}
             </div>
           )}
@@ -1544,7 +1544,7 @@ const displayedReels = sharedReelId
                       onClose();
                       onOpenPublishReel();
                     }}
-                    className="mt-2 rounded-xl bg-gradient-to-r from-primary to-accent font-semibold text-white text-xs"
+                    className="mt-2 rounded-xl bg-foreground font-semibold text-background text-xs"
                   >
                     Publier un Réel
                   </Button>
@@ -1657,13 +1657,13 @@ export function Footer() {
           <li className="flex-1">
             <Link
               to="/"
-              className="group flex flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground active:text-[#0e8f95] dark:active:text-[#5ce1e6]"
+              className="group flex flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground active:text-foreground"
             >
               <span
                 className={`relative flex h-8 w-11 items-center justify-center rounded-xl transition-all ${
                   isHomeActive
-                    ? "bg-[#5ce1e6]/20 dark:bg-[#5ce1e6]/15 text-[#0e8f95] dark:text-[#5ce1e6] font-semibold"
-                    : "text-muted-foreground group-hover:text-foreground group-active:text-[#0e8f95] dark:group-active:text-[#5ce1e6]"
+                    ? "bg-foreground/10 text-foreground font-semibold"
+                    : "text-muted-foreground group-hover:text-foreground group-active:text-foreground"
                 }`}
               >
                 <svg
@@ -1684,7 +1684,7 @@ export function Footer() {
 
               <span
                 className={
-                  isHomeActive ? "text-[#0e8f95] dark:text-[#5ce1e6] font-semibold" : ""
+                  isHomeActive ? "text-foreground font-semibold" : ""
                 }
               >
                 Accueil
@@ -1696,18 +1696,18 @@ export function Footer() {
           <li className="flex-1">
             <Link
               to="/gazzeta"
-              className="group flex flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground active:text-[#0e8f95] dark:active:text-[#5ce1e6]"
+              className="group flex flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground active:text-foreground"
             >
               <span
                 className={`relative flex h-8 w-11 items-center justify-center rounded-xl transition-all ${
                   isGazzetaActive
-                    ? "bg-[#5ce1e6]/20 dark:bg-[#5ce1e6]/15 text-[#0e8f95] dark:text-[#5ce1e6] font-semibold"
-                    : "text-muted-foreground group-hover:text-foreground group-active:text-[#0e8f95] dark:group-active:text-[#5ce1e6]"
+                    ? "bg-foreground/10 text-foreground font-semibold"
+                    : "text-muted-foreground group-hover:text-foreground group-active:text-foreground"
                 }`}
               >
                 <Newspaper
                   className={`h-5 w-5 ${
-                    isGazzetaActive ? "text-[#0e8f95] dark:text-[#5ce1e6]" : "text-muted-foreground group-hover:text-foreground group-active:text-[#0e8f95] dark:group-active:text-[#5ce1e6]"
+                    isGazzetaActive ? "text-foreground" : "text-muted-foreground group-hover:text-foreground group-active:text-foreground"
                   }`}
                   strokeWidth={1.8}
                 />
@@ -1715,7 +1715,7 @@ export function Footer() {
 
               <span
                 className={
-                  isGazzetaActive ? "text-[#0e8f95] dark:text-[#5ce1e6] font-semibold" : ""
+                  isGazzetaActive ? "text-foreground font-semibold" : ""
                 }
               >
                 Gazzeta
@@ -1728,9 +1728,9 @@ export function Footer() {
             <button
               type="button"
               onClick={() => setShowReelsModal(true)}
-              className="group flex w-full flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground active:text-[#0e8f95] dark:active:text-[#5ce1e6]"
+              className="group flex w-full flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground active:text-foreground"
             >
-              <span className="relative flex h-8 w-11 items-center justify-center rounded-xl text-muted-foreground transition-all group-hover:text-foreground group-active:text-[#0e8f95] dark:group-active:text-[#5ce1e6]">
+              <span className="relative flex h-8 w-11 items-center justify-center rounded-xl text-muted-foreground transition-all group-hover:text-foreground group-active:text-foreground">
                 <svg
                   viewBox="0 0 24 24"
                   className="h-5 w-5 fill-none"
@@ -1767,12 +1767,12 @@ export function Footer() {
                 setPublishDefaultType("video");
                 setShowPublishModal(true);
               }}
-              className="group flex w-full flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground active:text-[#0e8f95] dark:active:text-[#5ce1e6]"
+              className="group flex w-full flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground active:text-foreground"
             >
-              <span className="relative -mt-3 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-tr from-primary to-accent text-white shadow-lg shadow-primary/30 transition-transform active:scale-95 group-hover:scale-105">
+              <span className="relative -mt-3 flex h-10 w-10 items-center justify-center rounded-full bg-foreground text-background shadow-lg shadow-black/20 transition-transform active:scale-95 group-hover:scale-105">
                 <svg
                   viewBox="0 0 24 24"
-                  className="h-6 w-6 stroke-white"
+                  className="h-6 w-6 stroke-current"
                   strokeWidth={2.4}
                   strokeLinecap="round"
                 >
@@ -1791,13 +1791,13 @@ export function Footer() {
           <li className="flex-1">
             <Link
               to="/profil"
-              className="group flex flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground active:text-[#0e8f95] dark:active:text-[#5ce1e6]"
+              className="group flex flex-col items-center gap-1 py-1 text-[0.7rem] font-medium text-muted-foreground transition-colors hover:text-foreground active:text-foreground"
             >
               <span
                 className={`relative flex h-8 w-8 items-center justify-center rounded-full transition-all overflow-hidden p-[1.5px] ${
                   isProfileActive
-                    ? "ring-2 ring-[#0e8f95] dark:ring-[#5ce1e6] ring-offset-2 ring-offset-background scale-105 shadow-[0_0_12px_rgba(92,225,230,0.6)]"
-                    : "border border-border/80 group-hover:border-[#0e8f95]/60"
+                    ? "ring-2 ring-foreground ring-offset-2 ring-offset-background scale-105 shadow-[0_0_12px_rgba(255,255,255,0.35)]"
+                    : "border border-border/80 group-hover:border-foreground/60"
                 }`}
               >
                 {myMember?.avatar_url ? (
@@ -1807,7 +1807,7 @@ export function Footer() {
                     className="h-full w-full rounded-full object-cover"
                   />
                 ) : myMember ? (
-                  <span className={`text-[0.65rem] font-bold ${isProfileActive ? "text-[#0e8f95] dark:text-[#5ce1e6]" : "text-muted-foreground"}`}>
+                  <span className={`text-[0.65rem] font-bold ${isProfileActive ? "text-foreground" : "text-muted-foreground"}`}>
                     {((myMember.first_name?.[0] ?? "") + (myMember.last_name?.[0] ?? "")).toUpperCase() || "LF"}
                   </span>
                 ) : (
@@ -1827,7 +1827,7 @@ export function Footer() {
 
               <span
                 className={
-                  isProfileActive ? "text-[#0e8f95] dark:text-[#5ce1e6] font-semibold" : ""
+                  isProfileActive ? "text-foreground font-semibold" : ""
                 }
               >
                 Profil

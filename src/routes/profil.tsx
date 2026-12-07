@@ -541,7 +541,7 @@ function ProfilComponent() {
                 {/* 2. Total Vues */}
                 <div className="px-1 text-center">
                   <p className="flex items-center justify-center gap-0.5 text-base font-extrabold text-foreground sm:text-lg">
-                    <Eye className="h-3 w-3 text-sky-500 hidden sm:inline" />
+                    <Eye className="h-3 w-3 text-muted-foreground hidden sm:inline" />
                     <span>{loadingVideos || videosError ? "—" : totalViews}</span>
                   </p>
                   <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -552,7 +552,7 @@ function ProfilComponent() {
                 {/* 3. Total Likes */}
                 <div className="px-1 text-center">
                   <p className="flex items-center justify-center gap-0.5 text-base font-extrabold text-foreground sm:text-lg">
-                    <Heart className="h-3 w-3 text-rose-500 fill-rose-500/30 hidden sm:inline" />
+                    <Heart className="h-3 w-3 text-muted-foreground hidden sm:inline" />
                     <span>{loadingVideos || videosError ? "—" : totalLikes}</span>
                   </p>
                   <p className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -718,7 +718,7 @@ function ProfilComponent() {
                   onClick={() => void navigate({ to: "/ceo" })}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
-                    <Crown className="h-4 w-4 shrink-0 text-amber-500" />
+                    <Crown className="h-4 w-4 shrink-0 text-foreground" />
                     <span className="min-w-0">Espace CEO</span>
                   </span>
                   <span className="shrink-0 whitespace-nowrap text-xs font-normal normal-case tracking-normal">Administration →</span>
@@ -874,15 +874,15 @@ function ProfilComponent() {
               )}
               <div className="flex items-center justify-between border-t border-border/40 pt-2 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1.5">
-                  <Eye className="h-4 w-4 text-sky-500" />
+                  <Eye className="h-4 w-4 text-muted-foreground" />
                   <span>{selectedVideo.views_count || 0} vues</span>
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Heart className="h-4 w-4 text-rose-500 fill-rose-500" />
+                  <Heart className="h-4 w-4 text-foreground fill-foreground" />
                   <span>{selectedVideo.likes_count || 0} mentions J'aime</span>
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <MessageCircle className="h-4 w-4 text-emerald-500" />
+                  <MessageCircle className="h-4 w-4 text-muted-foreground" />
                   <span>{selectedVideo.comments_count || 0} commentaires</span>
                 </span>
               </div>

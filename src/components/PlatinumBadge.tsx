@@ -7,15 +7,15 @@ type Variant = "platinum" | "blue";
 
 const PALETTE: Record<Variant, { stops: [string, string, string]; stroke: string; check: string; label: string }> = {
   platinum: {
-    stops: ["#f1f5f9", "#cbd5e1", "#94a3b8"],
-    stroke: "#e2e8f0",
-    check: "#334155",
+    stops: ["#fafafa", "#d4d4d4", "#8a8a8a"],
+    stroke: "#e5e5e5",
+    check: "#111111",
     label: "Compte vérifié — Platinum",
   },
   blue: {
-    stops: ["#7dd3fc", "#3b82f6", "#1d4ed8"],
-    stroke: "#93c5fd",
-    check: "#ffffff",
+    stops: ["#ffffff", "#f5f5f5", "#e5e5e5"],
+    stroke: "#737373",
+    check: "#0a0a0a",
     label: "Compte vérifié",
   },
 };

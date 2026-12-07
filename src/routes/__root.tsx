@@ -820,7 +820,7 @@ export const Route = createRootRouteWithContext<{
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@LivingFellowship" },
-      { name: "theme-color", content: "#0B0616" },
+      { name: "theme-color", content: "#0a0a0a" },
       {
         name: "apple-mobile-web-app-capable",
         content: "yes",

@@ -94,13 +94,13 @@ export function AvatarViewer({
               <span
                 className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.65rem] font-bold ${
                   isVerified
-                    ? "bg-accent/20 text-accent"
+                    ? "bg-foreground/10 text-foreground"
                     : "bg-muted text-muted-foreground"
                 }`}
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    isVerified ? "bg-accent" : "bg-muted-foreground"
+                    isVerified ? "bg-foreground" : "bg-muted-foreground"
                   }`}
                 />
                 {member?.status ?? (isVerified ? "Vérifié" : "Membre")}

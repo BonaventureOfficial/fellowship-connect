@@ -74,7 +74,7 @@ export function MemberCard({
         </div>
 
         <p className="mt-1">
-          <span className="inline-block rounded-full bg-[#5ce1e6] px-2 py-0.5 font-mono text-[0.68rem] font-bold tracking-wide text-[#06292b]">
+          <span className="inline-block rounded-full bg-foreground px-2 py-0.5 font-mono text-[0.68rem] font-bold tracking-wide text-background">
             {member.serial ?? "LF-…"}
           </span>
         </p>
@@ -100,12 +100,12 @@ export function MemberCard({
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.68rem] font-semibold ${
-              verified ? "bg-accent/20 text-accent font-bold" : "bg-muted text-muted-foreground"
+              verified ? "bg-foreground/10 text-foreground font-bold" : "bg-muted text-muted-foreground"
             }`}
           >
             <span
               className={`h-1.5 w-1.5 rounded-full ${
-                verified ? "bg-accent" : "bg-muted-foreground"
+                verified ? "bg-foreground" : "bg-muted-foreground"
               }`}
             />
             {member.status}

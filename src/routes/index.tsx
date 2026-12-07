@@ -245,9 +245,9 @@ function ShareModal({
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-2.5 text-center transition-all hover:border-[#25D366] hover:bg-[#25D366]/10 active:scale-95"
+              className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-2.5 text-center transition-all hover:border-foreground hover:bg-foreground/10 active:scale-95"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#25D366]/20 text-[#25D366] font-bold text-sm">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-foreground/10 text-foreground font-bold text-sm">
                 WA
               </span>
               <span className="text-[0.65rem] font-semibold text-foreground">WhatsApp</span>
@@ -257,9 +257,9 @@ function ShareModal({
               href={telegramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-2.5 text-center transition-all hover:border-[#229ED9] hover:bg-[#229ED9]/10 active:scale-95"
+              className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-2.5 text-center transition-all hover:border-foreground hover:bg-foreground/10 active:scale-95"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#229ED9]/20 text-[#229ED9] font-bold text-sm">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-foreground/10 text-foreground font-bold text-sm">
                 TG
               </span>
               <span className="text-[0.65rem] font-semibold text-foreground">Telegram</span>
@@ -269,9 +269,9 @@ function ShareModal({
               href={facebookUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-2.5 text-center transition-all hover:border-[#1877F2] hover:bg-[#1877F2]/10 active:scale-95"
+              className="flex flex-col items-center gap-1.5 rounded-2xl border border-border bg-card p-2.5 text-center transition-all hover:border-foreground hover:bg-foreground/10 active:scale-95"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1877F2]/20 text-[#1877F2] font-bold text-sm">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-foreground/10 text-foreground font-bold text-sm">
                 FB
               </span>
               <span className="text-[0.65rem] font-semibold text-foreground">Facebook</span>
@@ -482,7 +482,7 @@ function CommentsModal({
                               {comment.author_name}
                             </span>
                             {isCommentByVideoCreator && (
-                              <span className="rounded-full bg-gradient-to-r from-primary to-accent px-1.5 py-0.2 text-[0.6rem] font-bold text-white shadow-xs">
+                              <span className="rounded-full bg-foreground px-1.5 py-0.2 text-[0.6rem] font-bold text-background shadow-xs">
                                 Créateur 👑
                               </span>
                             )}
@@ -541,7 +541,7 @@ function CommentsModal({
                                       {reply.author_name}
                                     </span>
                                     {isReplyByCreator && (
-                                      <span className="rounded-full bg-gradient-to-r from-primary to-accent px-1.5 py-0.2 text-[0.58rem] font-bold text-white">
+                                      <span className="rounded-full bg-foreground px-1.5 py-0.2 text-[0.58rem] font-bold text-background">
                                         Créateur 👑
                                       </span>
                                     )}
@@ -610,10 +610,10 @@ function CommentsModal({
           <Button
             type="submit"
             disabled={!commentText.trim() || submitting}
-            className="h-9 w-9 rounded-2xl bg-gradient-to-r from-primary to-accent p-0 text-white shrink-0 shadow-sm shadow-primary/20 hover:opacity-90 disabled:opacity-40"
+            className="h-9 w-9 rounded-2xl bg-foreground p-0 text-background shrink-0 shadow-sm shadow-black/20 hover:opacity-90 disabled:opacity-40"
           >
             {submitting ? (
-              <span className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              <span className="h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
             ) : (
               <Send className="h-4 w-4" />
             )}
@@ -868,7 +868,7 @@ function VideoCard({
 
             <div className="mt-0.5 flex items-center gap-1.5">
               {video.author_serial && (
-                <span className="rounded-full bg-[#5ce1e6] px-1.5 py-0.5 font-mono text-[0.62rem] font-bold text-[#06292b]">
+                <span className="rounded-full bg-foreground px-1.5 py-0.5 font-mono text-[0.62rem] font-bold text-background">
                   {video.author_serial}
                 </span>
               )}
@@ -1329,7 +1329,7 @@ function HomeComponent() {
   return (
     <div className="relative min-h-screen">
       {likeActionMsg && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 rounded-2xl bg-purple-950/90 border border-purple-500/40 px-4 py-2 text-xs font-bold text-purple-200 shadow-xl backdrop-blur-md animate-in fade-in slide-in-from-top-2">
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 rounded-2xl bg-background/95 border border-border px-4 py-2 text-xs font-bold text-foreground shadow-xl backdrop-blur-md animate-in fade-in slide-in-from-top-2">
           {likeActionMsg}
         </div>
       )}
@@ -1349,7 +1349,7 @@ function HomeComponent() {
             <img
               src={typeof lfLogo === "string" ? lfLogo : (lfLogo as any)?.url ?? String(lfLogo)}
               alt="Logo LF"
-              className="h-10 w-10 select-none drop-shadow-[0_0_12px_rgba(255,107,0,0.45)]"
+              className="h-10 w-10 select-none drop-shadow-[0_0_10px_rgba(255,255,255,0.25)]"
             />
           </button>
 
@@ -1360,7 +1360,7 @@ function HomeComponent() {
             }}
             className={`flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all shadow-sm ${
               viewMode === "community"
-                ? "border-primary bg-primary/20 text-primary shadow-[0_0_14px_rgba(255,107,0,0.35)]"
+                ? "border-primary bg-primary/20 text-primary shadow-[0_0_12px_rgba(255,255,255,0.2)]"
                 : "border-border bg-card/80 text-muted-foreground hover:border-primary/50 hover:text-foreground"
             }`}
             title="Cliquez pour afficher la communauté"
@@ -1396,7 +1396,7 @@ function HomeComponent() {
               ) : (
                 <svg
                   viewBox="0 0 24 24"
-                  className="h-4 w-4 text-accent fill-none"
+                  className="h-4 w-4 text-foreground fill-none"
                   stroke="currentColor"
                   strokeWidth={2}
                 >
@@ -1530,7 +1530,7 @@ function HomeComponent() {
                   type="button"
                   onClick={() => refetchVideos()}
                   disabled={isRefetchingVideos}
-                  className="flex items-center gap-1 text-[0.7rem] font-semibold text-[#0e8f95] dark:text-[#5ce1e6] transition-opacity hover:opacity-80 disabled:opacity-50"
+                  className="flex items-center gap-1 text-[0.7rem] font-semibold text-foreground transition-opacity hover:opacity-80 disabled:opacity-50"
                 >
                   <RotateCcw
                     className={`h-3 w-3 ${isRefetchingVideos ? "animate-spin" : ""}`}
