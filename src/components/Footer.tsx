@@ -7,6 +7,7 @@ import { uploadMedia, validateMediaFile } from "@/lib/media-upload";
 import { useAuth } from "@/hooks/useAuth";
 import type { Member } from "@/lib/members";
 import { ArticleEditor } from "@/components/ArticleEditor";
+import { AuthorBadge } from "@/components/AuthorBadge";
 import { ThumbnailPicker } from "@/components/ThumbnailPicker";
 import { thumbnailFile, type ThumbnailChoice } from "@/lib/video-thumbnail";
 import { Button } from "@/components/ui/button";
@@ -430,6 +431,7 @@ function CommentsModal({
                             <span className="text-xs font-bold text-foreground">
                               {comment.author_name}
                             </span>
+                            <AuthorBadge userId={comment.user_id} className="h-3 w-3" />
                             {isCommentByVideoCreator && (
                               <span className="rounded-full bg-foreground px-1.5 py-0.2 text-[0.6rem] font-bold text-background shadow-xs">
                                 Créateur 👑
@@ -489,6 +491,7 @@ function CommentsModal({
                                     <span className="text-[0.72rem] font-bold text-foreground">
                                       {reply.author_name}
                                     </span>
+                                    <AuthorBadge userId={reply.user_id} className="h-3 w-3" />
                                     {isReplyByCreator && (
                                       <span className="rounded-full bg-foreground px-1.5 py-0.2 text-[0.58rem] font-bold text-background">
                                         Créateur 👑
@@ -826,6 +829,7 @@ function ReelCardItem({
       <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/95 via-black/50 to-transparent p-4 pr-16 text-white">
         <div className="flex items-center gap-2">
           <span className="text-xs font-bold">{reel.author_name}</span>
+          <AuthorBadge userId={reel.user_id} />
 
           {reel.author_serial && (
             <span className="rounded-full bg-white/90 px-1.5 py-0.2 font-mono text-[0.62rem] font-bold text-black">

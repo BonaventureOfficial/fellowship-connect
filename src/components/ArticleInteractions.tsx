@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Eye, Heart, MessageCircle, Repeat2, Send, X, Loader2, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AuthorBadge } from "@/components/AuthorBadge";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/useAuth";
 import { mediaClient } from "@/lib/media-client";
@@ -107,7 +108,7 @@ export function ArticleInteractions({ articleId }: { articleId: string }) {
   const renderComment = (comment: ArticleComment) => <div key={comment.id} className={comment.parent_id ? "ml-3 border-b border-l border-border py-4 pl-3" : "border-b border-border py-5"}>
     <div className="flex min-w-0 gap-3">
       {comment.author_avatar && <img src={comment.author_avatar} alt="" loading="lazy" className="h-8 w-8 shrink-0 rounded-full object-cover" />}
-      <div className="min-w-0 flex-1">{comment.parent_id && <p className="mb-1 break-words text-xs text-muted-foreground">Réponse à {comments.find((parent) => parent.id === comment.parent_id)?.author_name ?? "Membre"}</p>}<div className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="break-words text-sm font-semibold">{comment.author_name}</span><time dateTime={comment.created_at} className="text-xs text-muted-foreground">{new Date(comment.created_at).toLocaleDateString("fr-FR")}</time></div><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6">{comment.content}</p>
+      <div className="min-w-0 flex-1">{comment.parent_id && <p className="mb-1 break-words text-xs text-muted-foreground">Réponse à {comments.find((parent) => parent.id === comment.parent_id)?.author_name ?? "Membre"}</p>}<div className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="inline-flex items-center gap-1 break-words text-sm font-semibold">{comment.author_name}<AuthorBadge userId={comment.user_id} /></span><time dateTime={comment.created_at} className="text-xs text-muted-foreground">{new Date(comment.created_at).toLocaleDateString("fr-FR")}</time></div><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6">{comment.content}</p>
         {eligible && <Button variant="ghost" size="sm" disabled={!!busy} className="mt-1 h-8 px-0 text-xs text-primary" onClick={() => selectReply(comment)}><MessageCircle className="h-3 w-3" />Répondre</Button>}
       </div>
     </div>
