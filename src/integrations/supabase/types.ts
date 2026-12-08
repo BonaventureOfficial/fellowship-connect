@@ -497,6 +497,7 @@ export type Database = {
           title: string
           type: string
           user_id: string
+          thumbnail_url: string | null
           video_url: string
           views_count: number | null
         }
@@ -515,6 +516,7 @@ export type Database = {
           title: string
           type: string
           user_id: string
+          thumbnail_url?: string | null
           video_url: string
           views_count?: number | null
         }
@@ -532,6 +534,7 @@ export type Database = {
           title?: string
           type?: string
           user_id?: string
+          thumbnail_url?: string | null
           video_url?: string
           views_count?: number | null
         }

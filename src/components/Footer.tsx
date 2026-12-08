@@ -7,6 +7,8 @@ import { uploadMedia, validateMediaFile } from "@/lib/media-upload";
 import { useAuth } from "@/hooks/useAuth";
 import type { Member } from "@/lib/members";
 import { ArticleEditor } from "@/components/ArticleEditor";
+import { ThumbnailPicker } from "@/components/ThumbnailPicker";
+import { thumbnailFile, type ThumbnailChoice } from "@/lib/video-thumbnail";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -45,6 +47,7 @@ export interface VideoPost {
   title: string;
   description: string | null;
   video_url: string;
+  thumbnail_url?: string | null;
   duration_seconds: number | null;
   likes_count?: number;
   comments_count?: number;
@@ -756,6 +759,7 @@ function ReelCardItem({
         loop
         preload="metadata"
         src={reel.video_url}
+        poster={reel.thumbnail_url ?? undefined}
         onTimeUpdate={handleTimeUpdate}
         onSeeked={handleSeeked}
         onPause={handlePause}
@@ -863,6 +867,7 @@ function PublishModal({ open, defaultType = "video", onClose }: PublishModalProp
   const [file, setFile] = useState<File | null>(null);
   const [videoPreviewUrl, setVideoPreviewUrl] = useState<string | null>(null);
   const [duration, setDuration] = useState<number | null>(null);
+  const [thumbnail, setThumbnail] = useState<ThumbnailChoice | null>(null);
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -894,6 +899,7 @@ function PublishModal({ open, defaultType = "video", onClose }: PublishModalProp
     setFile(null);
     setVideoPreviewUrl(null);
     setDuration(null);
+    setThumbnail(null);
     setUploadProgress(0);
     setErrorMsg(null);
   };
@@ -1010,6 +1016,17 @@ function PublishModal({ open, defaultType = "video", onClose }: PublishModalProp
       setUploadProgress(100);
       setProgressText("Téléversement terminé avec succès !");
 
+      let thumbnailUrl: string | null = null;
+      if (thumbnail) {
+        setProgressText("Envoi de la miniature...");
+        try {
+          thumbnailUrl = await uploadMedia(thumbnailFile(thumbnail.blob), "image");
+        } catch (thumbErr) {
+          // La vidéo est déjà envoyée : on publie sans miniature plutôt que de tout perdre.
+          console.warn("Miniature non envoyée:", thumbErr);
+        }
+      }
+
       const authorName = `${member?.first_name ?? ""} ${member?.last_name ?? ""}`.trim() || "Membre";
 
       const { error: insertError } = await mediaClient.from("videos").insert({
@@ -1021,6 +1038,7 @@ function PublishModal({ open, defaultType = "video", onClose }: PublishModalProp
         title: title.trim(),
         description: description.trim() || null,
         video_url: publicUrl,
+        thumbnail_url: thumbnailUrl,
         duration_seconds: duration,
         likes_count: 0,
         comments_count: 0,
@@ -1232,6 +1250,15 @@ function PublishModal({ open, defaultType = "video", onClose }: PublishModalProp
                       </p>
                     )}
                   </div>
+
+                  <ThumbnailPicker
+                    videoSrc={videoPreviewUrl}
+                    selected={thumbnail}
+                    onSelect={setThumbnail}
+                    disabled={uploading}
+                    autoSelectFirst
+                    portrait={mediaType === "reel"}
+                  />
                 </div>
               )}
             </div>
@@ -1393,7 +1420,7 @@ function ReelsModal({
       const { data, error } = await mediaClient
         .from("videos")
         .select(
-          "id,user_id,author_name,author_serial,author_avatar,type,title,description,video_url,duration_seconds,likes_count,comments_count,views_count,shares_count,created_at"
+          "id,user_id,author_name,author_serial,author_avatar,type,title,description,video_url,thumbnail_url,duration_seconds,likes_count,comments_count,views_count,shares_count,created_at"
         )
         .eq("type", "reel")
         .order("created_at", { ascending: false });

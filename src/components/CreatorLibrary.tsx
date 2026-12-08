@@ -3,6 +3,9 @@ import { Link } from "@tanstack/react-router";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { mediaClient } from "@/lib/media-client";
 import { articleColumns } from "@/lib/articles";
+import { uploadMedia } from "@/lib/media-upload";
+import { thumbnailFile, type ThumbnailChoice } from "@/lib/video-thumbnail";
+import { ThumbnailPicker } from "@/components/ThumbnailPicker";
 import type { Article } from "@/lib/article-content";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,7 +28,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Eye, Film, Grid, Heart, MoreVertical, Newspaper, Play, Trash2 } from "lucide-react";
+import { Eye, Film, Grid, Heart, ImageIcon, MoreVertical, Newspaper, Play, Trash2 } from "lucide-react";
 
 /** Vidéo telle que lue depuis la table `videos`. */
 export interface LibraryVideo {
@@ -38,6 +41,7 @@ export interface LibraryVideo {
   title: string;
   description: string | null;
   video_url: string;
+  thumbnail_url?: string | null;
   duration_seconds: number | null;
   likes_count?: number;
   comments_count?: number;
@@ -54,11 +58,13 @@ interface EditTarget {
   id: string;
   title: string;
   description: string;
+  videoUrl?: string;
+  isReel?: boolean;
 }
 
 const PAGE_SIZE = 24; // 6 lignes de 4 miniatures par chargement
 const VIDEO_COLUMNS =
-  "id,user_id,author_name,author_serial,author_avatar,type,title,description,video_url,duration_seconds,likes_count,comments_count,views_count,shares_count,created_at";
+  "id,user_id,author_name,author_serial,author_avatar,type,title,description,video_url,thumbnail_url,duration_seconds,likes_count,comments_count,views_count,shares_count,created_at";
 
 function thumbSrc(url: string) {
   return url.includes("#") ? url : `${url}#t=0.1`;
@@ -89,13 +95,22 @@ function VideoTile({
   const isReel = video.type === "reel";
   return (
     <div className={`group relative overflow-hidden rounded-lg border border-border/70 bg-black ${isReel ? "aspect-[9/16]" : "aspect-square"}`}>
-      <video
-        src={thumbSrc(video.video_url)}
-        preload="metadata"
-        muted
-        playsInline
-        className="pointer-events-none h-full w-full object-cover"
-      />
+      {video.thumbnail_url ? (
+        <img
+          src={video.thumbnail_url}
+          alt=""
+          loading="lazy"
+          className="pointer-events-none h-full w-full object-cover"
+        />
+      ) : (
+        <video
+          src={thumbSrc(video.video_url)}
+          preload="metadata"
+          muted
+          playsInline
+          className="pointer-events-none h-full w-full object-cover"
+        />
+      )}
       <button
         type="button"
         onClick={() => onPlay(video)}
@@ -193,6 +208,10 @@ export function CreatorLibrary({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [thumbOpen, setThumbOpen] = useState(false);
+  const [thumbChoice, setThumbChoice] = useState<ThumbnailChoice | null>(null);
+  const [thumbSaving, setThumbSaving] = useState(false);
+  const [thumbError, setThumbError] = useState<string | null>(null);
 
   const counts = useQuery({
     queryKey: ["creator-library-counts", userId],
@@ -280,6 +299,30 @@ export function CreatorLibrary({
       setFormError(errorText(e, "La modification n’a pas pu être enregistrée."));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const openThumb = () => {
+    setThumbChoice(null);
+    setThumbError(null);
+    setThumbOpen(true);
+  };
+
+  const onSaveThumb = async () => {
+    if (!edit || !thumbChoice) return;
+    setThumbSaving(true);
+    setThumbError(null);
+    try {
+      const url = await uploadMedia(thumbnailFile(thumbChoice.blob), "image");
+      const { error } = await mediaClient.rpc("set_my_video_thumbnail", { p_id: edit.id, p_url: url });
+      if (error) throw error;
+      await refreshAll();
+      setThumbOpen(false);
+      setEdit(null);
+    } catch (e) {
+      setThumbError(errorText(e, "La miniature n’a pas pu être changée."));
+    } finally {
+      setThumbSaving(false);
     }
   };
 
@@ -377,7 +420,16 @@ export function CreatorLibrary({
                       key={v.id}
                       video={v}
                       onPlay={onPlay}
-                      onManage={() => openEdit({ kind: "video", id: v.id, title: v.title ?? "", description: v.description ?? "" })}
+                      onManage={() =>
+                        openEdit({
+                          kind: "video",
+                          id: v.id,
+                          title: v.title ?? "",
+                          description: v.description ?? "",
+                          videoUrl: v.video_url,
+                          isReel: v.type === "reel",
+                        })
+                      }
                     />
                   ))}
             </div>
@@ -430,6 +482,18 @@ export function CreatorLibrary({
                   className="mt-1"
                 />
               </div>
+              {edit.kind === "video" && edit.videoUrl && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={saving}
+                  onClick={openThumb}
+                  className="w-full gap-1.5"
+                >
+                  <ImageIcon className="h-4 w-4" />
+                  Changer la miniature
+                </Button>
+              )}
               {formError && <p role="alert" className="text-xs text-destructive">{formError}</p>}
             </div>
           )}
@@ -446,6 +510,34 @@ export function CreatorLibrary({
             </Button>
             <Button type="button" disabled={saving} onClick={() => void onSave()}>
               {saving ? "Enregistrement…" : "Enregistrer"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Changer la miniature */}
+      <Dialog open={thumbOpen} onOpenChange={(open) => !thumbSaving && setThumbOpen(open)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Changer la miniature</DialogTitle>
+            <DialogDescription>Choisissez une des 4 images de la vidéo, ou une image de votre stockage.</DialogDescription>
+          </DialogHeader>
+          {thumbOpen && edit?.videoUrl && (
+            <ThumbnailPicker
+              videoSrc={edit.videoUrl}
+              selected={thumbChoice}
+              onSelect={setThumbChoice}
+              disabled={thumbSaving}
+              portrait={!!edit.isReel}
+            />
+          )}
+          {thumbError && <p role="alert" className="text-xs text-destructive">{thumbError}</p>}
+          <DialogFooter className="gap-2">
+            <Button type="button" variant="outline" disabled={thumbSaving} onClick={() => setThumbOpen(false)}>
+              Annuler
+            </Button>
+            <Button type="button" disabled={thumbSaving || !thumbChoice} onClick={() => void onSaveThumb()}>
+              {thumbSaving ? "Enregistrement…" : "Utiliser cette miniature"}
             </Button>
           </DialogFooter>
         </DialogContent>

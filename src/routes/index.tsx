@@ -61,6 +61,7 @@ export interface VideoPost {
   title: string;
   description: string | null;
   video_url: string;
+  thumbnail_url?: string | null;
   duration_seconds: number | null;
   likes_count?: number;
   comments_count?: number;
@@ -97,7 +98,7 @@ async function fetchVideos(): Promise<VideoPost[]> {
   const { data, error } = await mediaClient
     .from("videos")
     .select(
-      "id,user_id,author_name,author_serial,author_avatar,type,title,description,video_url,duration_seconds,likes_count,comments_count,views_count,shares_count,created_at"
+      "id,user_id,author_name,author_serial,author_avatar,type,title,description,video_url,thumbnail_url,duration_seconds,likes_count,comments_count,views_count,shares_count,created_at"
     )
     .eq("type", "video")
     .order("created_at", { ascending: false });
@@ -922,6 +923,7 @@ function VideoCard({
           loop
           preload="metadata"
           src={video.video_url}
+          poster={video.thumbnail_url ?? undefined}
           onTimeUpdate={handleTimeUpdate}
           onSeeking={handlePause}
           onSeeked={handleSeeked}
@@ -1183,7 +1185,7 @@ function HomeComponent() {
       const { data, error } = await mediaClient
         .from("videos")
         .select(
-          "id,user_id,author_name,author_serial,author_avatar,type,title,description,video_url,duration_seconds,likes_count,comments_count,views_count,shares_count,created_at"
+          "id,user_id,author_name,author_serial,author_avatar,type,title,description,video_url,thumbnail_url,duration_seconds,likes_count,comments_count,views_count,shares_count,created_at"
         )
         .eq("id", sharedVideoId)
         .maybeSingle();

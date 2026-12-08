@@ -73,6 +73,7 @@ export interface CreatorVideo {
   title: string;
   description: string | null;
   video_url: string;
+  thumbnail_url?: string | null;
   duration_seconds: number | null;
   likes_count?: number;
   comments_count?: number;
@@ -198,7 +199,7 @@ function ProfilComponent() {
       const { data: vids, error: vidsErr } = await mediaClient
         .from("videos")
         .select(
-          "id,user_id,author_name,author_serial,author_avatar,type,title,description,video_url,duration_seconds,likes_count,comments_count,views_count,shares_count,created_at",
+          "id,user_id,author_name,author_serial,author_avatar,type,title,description,video_url,thumbnail_url,duration_seconds,likes_count,comments_count,views_count,shares_count,created_at",
         )
         .in("id", videoIds);
 
@@ -240,7 +241,7 @@ function ProfilComponent() {
       const { data: vids, error: vidsErr } = await mediaClient
         .from("videos")
         .select(
-          "id,user_id,author_name,author_serial,author_avatar,type,title,description,video_url,duration_seconds,likes_count,comments_count,views_count,shares_count,created_at",
+          "id,user_id,author_name,author_serial,author_avatar,type,title,description,video_url,thumbnail_url,duration_seconds,likes_count,comments_count,views_count,shares_count,created_at",
         )
         .in("id", uniqueIds);
 
@@ -858,6 +859,7 @@ function ProfilComponent() {
             >
               <video
                 src={selectedVideo.video_url}
+                poster={selectedVideo.thumbnail_url ?? undefined}
                 controls
                 autoPlay
                 playsInline
